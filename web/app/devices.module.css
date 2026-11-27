@@ -21,6 +21,17 @@
   color: #141714;
 }
 
+/* A complete phone (not cropped by the card), for scenes that use the
+   bottom of the screen: keyboards, sheets. */
+.phoneFull {
+  padding: 9px;
+  border-radius: 38px;
+}
+
+.phoneFull .phoneScreen {
+  border-radius: 30px;
+}
+
 .tablet {
   width: min(88%, 540px);
   padding: 12px 12px 0;

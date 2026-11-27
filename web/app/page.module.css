@@ -2029,83 +2029,127 @@
   padding-top: 1.5rem;
 }
 
+/* The device sits between the orbit's back half (z 1) and front half (z 3).
+   It is drawn at 80% so the ring and its chips have room around it, as on
+   Bumpa's cards. */
+.device {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.device > * {
+  zoom: 0.8;
+}
+
+/* A complete phone sits clear of the card's bottom edge. */
+.deviceFull {
+  padding-bottom: 1.6rem;
+}
+
+/* The tablet card has no ring, so the tablet shows close to full size. */
+.deviceWide > * {
+  zoom: 0.95;
+}
+
 .panelWide .panelVisual {
   margin: 0 0 calc(var(--pad) * -1);
   align-self: end;
 }
 
-.orbitRing {
-  position: absolute;
-  left: 50%;
-  bottom: 18%;
-  width: min(92%, 520px);
-  aspect-ratio: 2.3;
-  border: 2px dashed rgba(29, 78, 216, 0.35);
+/* ---------------------------------------------------------------- audience groups
+   The page is grouped by who it is for: buyers, shops, brands. Each group
+   opens with a coloured label and its own heading. */
+
+#buyers,
+#shops,
+#brands {
+  scroll-margin-top: 80px;
+}
+
+.groupHead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: 640px;
+  margin: 0 auto clamp(2rem, 4vw, 2.75rem);
+  text-align: center;
+}
+
+.groupHead .headSub {
+  margin-inline: auto;
+}
+
+.groupHead .panelLink {
+  margin-top: 0.2rem;
+}
+
+.groupTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.groupTag::before {
+  content: "";
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  transform: translateX(-50%) rotate(-6deg);
-  pointer-events: none;
+  background: currentColor;
 }
 
-.orbitIcon {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
+.groupBuyers {
+  background: var(--green-50);
+  color: var(--green-800);
+}
+
+.groupShops {
+  background: #f0f7ff;
+  color: #1d4ed8;
+}
+
+.groupBrands {
+  background: #fff8e7;
+  color: #895709;
+}
+
+.panelLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+
+.liveBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.75rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: var(--green-50);
+  color: var(--green-800);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.liveBadgeDot {
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: #ffffff;
-  color: var(--green-700);
-  box-shadow: 0 10px 24px -12px rgba(20, 23, 20, 0.45);
-  z-index: 2;
-  animation: orbitFloat 4.5s ease-in-out infinite;
+  background: var(--green-700);
+  box-shadow: 0 0 0 3px var(--green-200);
 }
 
-.orbitIcon svg {
-  width: 22px;
-  height: 22px;
-}
-
-.orbitIconA {
-  left: 8%;
-  bottom: 42%;
-}
-
-.orbitIconB {
-  right: 8%;
-  bottom: 26%;
-  animation-delay: -2.2s;
-}
-
-/* The tablet is wide, so its icons float above its top corners instead of
-   over the screen. */
-.panelVisualTablet .orbitIconA {
-  left: 3%;
-  bottom: 330px;
-}
-
-.panelVisualTablet .orbitIconB {
-  right: 3%;
-  bottom: 300px;
-}
-
-@media (max-width: 600px) {
-  .orbitIcon {
-    display: none;
-  }
-}
-
-@keyframes orbitFloat {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .orbitIcon {
-    animation: none;
-  }
-}

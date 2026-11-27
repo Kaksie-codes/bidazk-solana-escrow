@@ -7,9 +7,11 @@ import FeatureMarquee from "./feature-marquee";
 import PosScene from "./pos-scene";
 import StoreLinkScene from "./store-link-scene";
 import RestockScene from "./restock-scene";
+import Orbit from "./orbit";
 import Faq from "./faq-list";
 import Logo from "./logo";
 import RequestScene from "./request-scene";
+import EscrowJourneyScene from "./escrow-journey-scene";
 import { CATALOG } from "./demo/catalog";
 import {
   Intro,
@@ -20,21 +22,6 @@ import {
   SlideInRow,
 } from "./motion";
 
-function Orbit({ icons }: { icons: [string, string] }) {
-  return (
-    <>
-      <span className={styles.orbitRing} aria-hidden="true" />
-      {icons.map((d, i) => (
-        <span key={i} className={`${styles.orbitIcon} ${i ? styles.orbitIconB : styles.orbitIconA}`} aria-hidden="true">
-          <svg viewBox="0 0 24 24">
-            <path d={d} fill="currentColor" fillRule="evenodd" />
-          </svg>
-        </span>
-      ))}
-    </>
-  );
-}
-
 const ICON = {
   wifiOff: "M2.3 3.7 3.7 2.3l18 18-1.4 1.4-6.2-6.2a3 3 0 0 0-4 .8L8.7 14.8a5 5 0 0 1 3-1.6L9.4 10.9a8 8 0 0 0-3.5 2.1L4.5 11.6a10 10 0 0 1 3.4-2.2L5.6 7.1A13 13 0 0 0 2.6 9L1.2 7.6a15 15 0 0 1 2.9-2L2.3 3.7zM12 18a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z",
   receipt: "M5 3h14v18l-2.3-1.4L14.3 21 12 19.6 9.7 21l-2.4-1.4L5 21V3zm3 5v2h8V8H8zm0 4v2h5v-2H8z",
@@ -42,6 +29,9 @@ const ICON = {
   bag: "M7 8V7a5 5 0 0 1 10 0v1h2.2l-1 13H5.8l-1-13H7zm2 0h6V7a3 3 0 0 0-6 0v1z",
   bell: "M12 2a6 6 0 0 1 6 6v4.6l1.7 3.4H4.3L6 12.6V8a6 6 0 0 1 6-6zm-2.5 16h5a2.5 2.5 0 0 1-5 0z",
   chart: "M4 20V10h3.5v10H4zm6.25 0V4h3.5v16h-3.5zM16.5 20v-7H20v7h-3.5z",
+  stock: "M12 2 3 6.5v11L12 22l9-4.5v-11L12 2zm0 2.2 6.4 3.2L12 10.6 5.6 7.4 12 4.2zM5 9l6 3v7.6l-6-3V9zm8 10.6V12l6-3v7.6l-6 3z",
+  chat: "M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4V6a2 2 0 0 1 2-2z",
+  agent: "M12 2a2 2 0 0 1 1 3.7V7h4a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3h4V5.7A2 2 0 0 1 12 2zM9 11.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm6 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z",
 };
 
 /* Copy describes the full product. Anything that looks live is live: every
@@ -183,9 +173,8 @@ export default function Home() {
               <Logo size={30} />
             </Link>
             <div className={styles.navLinks}>
-              <a className={styles.navLink} href="#board">Requests</a>
-              <a className={styles.navLink} href="#agent">How bidding works</a>
-              <a className={styles.navLink} href="#merchants">For merchants</a>
+              <a className={styles.navLink} href="#buyers">For buyers</a>
+              <a className={styles.navLink} href="#shops">For shops</a>
               <a className={styles.navLink} href="#brands">For brands</a>
               <Link className={styles.navLink} href="/pitch">Pitch</Link>
               <Link className={styles.navLink} href="/how-it-works">How escrow works</Link>
@@ -219,16 +208,16 @@ export default function Home() {
         {/* Everything the platform does, in one moving strip */}
         <FeatureMarquee />
 
-        {/* Tinted feature panels */}
-        <section className={`${styles.inner} ${styles.section}`}>
-          <Reveal className={styles.narrow}>
-            <span className={`${styles.tag} ${styles.headLabel}`}>
-              What you get
-            </span>
-            <h2 className={styles.h2}>Two sides, one platform</h2>
-            <p className={`${styles.lede} ${styles.headSub}`} style={{ marginInline: "auto" }}>
-              Buyers get prices without searching. Shops get demand without
-              advertising.
+        {/* ================================================ FOR BUYERS */}
+        <section className={`${styles.inner} ${styles.section}`} id="buyers">
+          <Reveal className={styles.groupHead}>
+            <span className={`${styles.groupTag} ${styles.groupBuyers}`}>For buyers</span>
+            <h2 className={styles.h2}>
+              Ask once. <em>Pay safely.</em>
+            </h2>
+            <p className={`${styles.lede} ${styles.headSub}`}>
+              Tell shops what you want and let them compete on price. Your money
+              waits in escrow until the item is in your hands.
             </p>
           </Reveal>
 
@@ -246,51 +235,26 @@ export default function Home() {
               <RequestScene />
             </StaggerItem>
 
-            <div className={`${styles.panelGrid} ${styles.panelGrid2}`}>
-              <StaggerItem className={`${styles.panel} ${styles.tintSky}`}>
-                <div>
-                  <h3 className={styles.h3}>Sell from the counter, not the laptop</h3>
-                  <p className={styles.body}>
-                    Scan, take the money, send the receipt. The POS keeps
-                    selling when the network drops and syncs when data comes back.
-                  </p>
-                  <Link className={styles.panelLink} href="/shops#pos">Learn more →</Link>
-                </div>
-                <div className={`${styles.panelVisual} ${styles.panelVisualTablet}`}>
-                  <Orbit icons={[ICON.wifiOff, ICON.receipt]} />
-                  <PosScene />
-                </div>
-              </StaggerItem>
-
-              <StaggerItem className={`${styles.panel} ${styles.tintBlush}`}>
-                <div>
-                  <h3 className={styles.h3}>Your own store link, free</h3>
-                  <p className={styles.body}>
-                    Everything you stock shows up on your own store page. Drop
-                    the link in a chat, your bio or your signage.
-                  </p>
-                  <Link className={styles.panelLink} href="/shops#store-link">Learn more →</Link>
-                </div>
-                <div className={styles.panelVisual}>
-                  <Orbit icons={[ICON.link, ICON.bag]} />
-                  <StoreLinkScene />
-                </div>
-              </StaggerItem>
-            </div>
-
             <StaggerItem className={`${styles.panel} ${styles.panelWide} ${styles.tintSand}`}>
               <div>
-                <h3 className={styles.h3}>Know what to stock before you buy it</h3>
+                <span className={styles.liveBadge}>
+                  <span className={styles.liveBadgeDot} /> Live on Solana devnet
+                </span>
+                <h3 className={styles.h3}>Your money waits in escrow</h3>
                 <p className={styles.body}>
-                  When people near you ask for something nobody has, you hear
-                  about it first. Add it to your stock and your agent starts
-                  bidding on those requests.
+                  When you accept a bid, you pay into escrow, not to the shop.
+                  The shop is paid only after you confirm you got the item. Shop
+                  misses the delivery deadline? You are refunded automatically.
                 </p>
-                <Link className={styles.panelLink} href="/shops#restock-alerts">Learn more →</Link>
+                <div className={styles.panelLinks}>
+                  <Link className={styles.panelLink} href="/demo">Try it in the live demo →</Link>
+                  <Link className={styles.panelLink} href="/how-it-works">How escrow works →</Link>
+                </div>
               </div>
               <div className={styles.panelVisual}>
-                <Orbit icons={[ICON.bell, ICON.chart]} />
-                <RestockScene />
+                <div className={`${styles.device} ${styles.deviceFull}`}>
+                  <EscrowJourneyScene />
+                </div>
               </div>
             </StaggerItem>
           </Stagger>
@@ -341,6 +305,82 @@ export default function Home() {
                 </Link>
               </StaggerCard>
             ))}
+          </Stagger>
+        </section>
+
+        {/* ================================================ FOR SHOPS */}
+        <section className={`${styles.inner} ${styles.section}`} id="shops">
+          <Reveal className={styles.groupHead}>
+            <span className={`${styles.groupTag} ${styles.groupShops}`}>For shops</span>
+            <h2 className={styles.h2}>
+              Free tools that <em>bring you buyers.</em>
+            </h2>
+            <p className={`${styles.lede} ${styles.headSub}`}>
+              Run your shop on Bidazk for free. Every sale keeps your stock up to
+              date, and your stock is what brings matching requests to you.
+            </p>
+            <Link className={styles.panelLink} href="/shops">See all shop tools →</Link>
+          </Reveal>
+
+          <Stagger className={styles.panelGrid}>
+            <StaggerItem className={`${styles.panel} ${styles.panelWide} ${styles.tintSky}`}>
+              <div>
+                <h3 className={styles.h3}>Keep selling when the network drops</h3>
+                <p className={styles.body}>
+                  Ring up sales, cash, transfer or card. No signal? Sales save
+                  on the device and sync when data comes back, and your stock
+                  updates itself.
+                </p>
+                <Link className={styles.panelLink} href="/shops#pos">Learn more →</Link>
+              </div>
+              <div className={styles.panelVisual}>
+                <div className={`${styles.device} ${styles.deviceWide}`}>
+                  <PosScene />
+                </div>
+              </div>
+            </StaggerItem>
+
+            <div className={`${styles.panelGrid} ${styles.panelGrid2}`}>
+              <StaggerItem className={`${styles.panel} ${styles.tintBlush}`}>
+                <div>
+                  <h3 className={styles.h3}>Your own store link, free</h3>
+                  <p className={styles.body}>
+                    Everything you stock shows up on your own store page. Drop
+                    the link in a chat, your bio or your signage.
+                  </p>
+                  <Link className={styles.panelLink} href="/shops#store-link">Learn more →</Link>
+                </div>
+                <div className={styles.panelVisual}>
+                  <div className={`${styles.device} ${styles.deviceFull}`}>
+                    <StoreLinkScene />
+                  </div>
+                </div>
+              </StaggerItem>
+
+              <StaggerItem className={`${styles.panel} ${styles.tintSand}`}>
+                <div>
+                  <h3 className={styles.h3}>Know what to stock before you buy it</h3>
+                  <p className={styles.body}>
+                    When people near you ask for something nobody has, you hear
+                    about it first. Add it to your stock and your agent starts
+                    bidding on those requests.
+                  </p>
+                  <Link className={styles.panelLink} href="/shops#restock-alerts">Learn more →</Link>
+                </div>
+                <div className={styles.panelVisual}>
+                  <Orbit
+                    items={[
+                      { label: "Restock alerts", icon: ICON.bell },
+                      { label: "Demand near you", icon: ICON.chart },
+                      { label: "Agent bids for you", icon: ICON.agent },
+                    ]}
+                  />
+                  <div className={styles.device}>
+                    <RestockScene />
+                  </div>
+                </div>
+              </StaggerItem>
+            </div>
           </Stagger>
         </section>
 
@@ -464,71 +504,12 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Merchants */}
-        <section className={`${styles.inner} ${styles.section}`} id="merchants">
-          <Reveal className={`${styles.panel} ${styles.panelWide} ${styles.tintSky}`}>
-            <div>
-              <span className={`${styles.tag} ${styles.headLabel}`}>For merchants</span>
-              <h2 className={styles.h2}>Run the shop from your phone</h2>
-              <p className={styles.headSub}>
-                Everything a small shop actually needs, free. The only thing we
-                ask is that your stock stays up to date, because that is what lets your
-                agent bid for you.
-              </p>
-              <div className={styles.steps}>
-                <div className={styles.step}>
-                  <span className={styles.stepNum}>1</span>
-                  <div>
-                    <div className={styles.stepTitle}>Scan to sell</div>
-                    <p className={styles.body}>Barcode, payment, receipt. Works offline and syncs later.</p>
-                  </div>
-                </div>
-                <div className={styles.step}>
-                  <span className={styles.stepNum}>2</span>
-                  <div>
-                    <div className={styles.stepTitle}>Stock that counts itself</div>
-                    <p className={styles.body}>Every sale updates your inventory, so you always know what is left.</p>
-                  </div>
-                </div>
-                <div className={styles.step}>
-                  <span className={styles.stepNum}>3</span>
-                  <div>
-                    <div className={styles.stepTitle}>Bids on autopilot</div>
-                    <p className={styles.body}>Set your minimum profit once. Your agent never goes below it.</p>
-                  </div>
-                </div>
-              </div>
-              <Link className={styles.panelLink} href="/shops">See all shop tools →</Link>
-            </div>
-
-            <div className={styles.posWrap}>
-              <div className={styles.pos}>
-                <div className={styles.posBar}>
-                  <span>Kunle Sports · Yaba</span>
-                  <span className={styles.posModeChip}>Seller</span>
-                </div>
-                <div className={styles.posBody}>
-                  <div className={styles.posLine}><span>Ankara wax print · 6 yd</span><span className="figure">₦9,000</span></div>
-                  <div className={styles.posLine}><span>Phone case · clear</span><span className="figure">₦3,400</span></div>
-                  <div className={styles.posTotalLbl}>Total due</div>
-                  <div className={`${styles.posTotal} money`}>₦12,400</div>
-                  <button className={styles.posBtn} type="button">Charge ₦12,400</button>
-                  <div className={styles.outbox}>
-                    <span>Sales waiting to sync</span>
-                    <span className={styles.outboxCount}>3</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </Reveal>
-        </section>
-
-        {/* Brands and importers: the data business */}
+        {/* ================================================ FOR BRANDS */}
         <section className={styles.brands} id="brands">
           <div className={styles.inner}>
             <div className={styles.splitWide}>
               <Reveal>
-                <span className={`${styles.tag} ${styles.headLabel}`}>For brands and importers</span>
+                <span className={`${styles.groupTag} ${styles.groupBrands}`}>For brands and importers</span>
                 <h2 className={styles.h2}>
                   See what Nigeria asks for <em>and cannot find.</em>
                 </h2>

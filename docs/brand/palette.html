@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bidazk palette</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --green: #009444;
+    --green-text: #007a38;
+    --amber: #ffb60a;
+    --ink: #202021;
+    --charcoal: #292929;
+    --slate: #454545;
+    --white: #ffffff;
+    --band: #f8f8f8;
+    --line: #f2f2f2;
+    --mint: #eaf6ef;
+    --cream: #fff8e7;
+    --sky: #f0f7ff;
+    --rose: #fbeaee;
+    --blush: #fceae9;
+    --agent: #6d3beb;
+    --alert: #b91c1c;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: Archivo, system-ui, sans-serif; color: var(--charcoal); background: var(--white); }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 48px 24px 72px; }
+  .brand { font-family: Fraunces, Georgia, serif; font-weight: 700; font-size: 28px; letter-spacing: -0.02em; }
+  .brand i { color: var(--green); font-style: normal; }
+  h1 { font-family: Fraunces, Georgia, serif; font-size: 44px; letter-spacing: -0.03em; margin: 24px 0 8px; }
+  h2 { font-family: Fraunces, Georgia, serif; font-size: 26px; letter-spacing: -0.02em; margin: 48px 0 16px; }
+  p.lede { color: var(--slate); max-width: 62ch; line-height: 1.6; }
+  .mono { font-family: "IBM Plex Mono", monospace; font-size: 12px; letter-spacing: 0.06em; }
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+  .sw { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--white); }
+  .chip { height: 96px; display: flex; align-items: flex-end; padding: 10px; font-weight: 700; font-size: 13px; }
+  .meta { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 3px; }
+  .meta b { font-size: 14px; }
+  .meta span { color: var(--slate); font-size: 12.5px; line-height: 1.4; }
+  .meta code { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--charcoal); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  th { font-size: 12px; color: var(--slate); font-weight: 600; }
+  .pair { display: inline-flex; align-items: center; justify-content: center; min-width: 120px; padding: 6px 10px; border-radius: 8px; font-weight: 700; font-size: 13px; }
+  .ok { color: var(--green-text); font-weight: 700; }
+  .warn { color: #b7791f; font-weight: 700; }
+  .no { color: var(--alert); font-weight: 700; }
+  .ui { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .card { border-radius: 16px; padding: 20px; }
+  .btn { display: inline-flex; padding: 12px 18px; border-radius: 9px; font-weight: 700; font-size: 14px; border: 1px solid transparent; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-family: "IBM Plex Mono", monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+  .note { margin-top: 10px; font-size: 13px; color: var(--slate); line-height: 1.5; }
+  footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--slate); font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">Bidazk<i>.</i></div>
+  <h1>Colour palette</h1>
+  <p class="lede">The base colours for the Bidazk design system, with a role for each and the contrast checks that decide where text can go. Buyers ask. Shops bid. Escrow holds the money.</p>
+
+  <h2>Brand and accent</h2>
+  <div class="grid">
+    <div class="sw"><div class="chip" style="background:#009444;color:#fff">Aa</div><div class="meta"><b>Bidazk Green</b><code>#009444</code><span>Primary buttons, brand blocks, live signals. White text only at large or bold sizes.</span></div></div>
+    <div class="sw"><div class="chip" style="background:#007A38;color:#fff">Aa</div><div class="meta"><b>Green, text-safe</b><code>#007A38</code><span>Proposed darker shade for small text and links on white (5.47:1).</span></div></div>
+    <div class="sw"><div class="chip" style="background:#FFB60A;color:#202021">Aa</div><div class="meta"><b>Amber</b><code>#FFB60A</code><span>One accent band per page, highlights. Always dark text on amber.</span></div></div>
+  </div>
+
+  <h2>Ink and text</h2>
+  <div class="grid">
+    <div class="sw"><div class="chip" style="background:#202021;color:#fff">Aa</div><div class="meta"><b>Ink</b><code>#202021</code><span>Darkest surfaces: footer, dark sections.</span></div></div>
+    <div class="sw"><div class="chip" style="background:#292929;color:#fff">Aa</div><div class="meta"><b>Charcoal</b><code>#292929</code><span>Headings and primary text.</span></div></div>
+    <div class="sw"><div class="chip" style="background:#454545;color:#fff">Aa</div><div class="meta"><b>Slate</b><code>#454545</code><span>Body and secondary text.</span></div></div>
+  </div>
+
+  <h2>Neutrals</h2>
+  <div class="grid">
+    <div class="sw"><div class="chip" style="background:#FFFFFF;color:#292929;border-bottom:1px solid #f2f2f2">Aa</div><div class="meta"><b>White</b><code>#FFFFFF</code><span>Page background, cards.</span></div></div>
+    <div class="sw"><div class="chip" style="background:#F8F8F8;color:#292929">Aa</div><div class="meta"><b>Band</b><code>#F8F8F8</code><span>Alternating section bands.</span></div></div>
+    <div class="sw"><div class="chip" style="background:#F2F2F2;color:#292929">Aa</div><div class="meta"><b>Line</b><code>#F2F2F2</code><span>Borders, dividers, inputs and chips.</span></div></div>
+  </div>
+
+  <h2>Card tints</h2>
+  <div class="grid">
+    <div class="sw"><div class="chip" style="background:#EAF6EF;color:#292929">Aa</div><div class="meta"><b>Mint</b><code>#EAF6EF</code><span>Buyer and escrow cards, success fills. (#EBF6F0 is the same colour to the eye; keep one.)</span></div></div>
+    <div class="sw"><div class="chip" style="background:#FFF8E7;color:#292929">Aa</div><div class="meta"><b>Cream</b><code>#FFF8E7</code><span>Restock alerts, amber-related cards.</span></div></div>
+    <div class="sw"><div class="chip" style="background:#F0F7FF;color:#292929">Aa</div><div class="meta"><b>Sky</b><code>#F0F7FF</code><span>Shop tools and POS cards.</span></div></div>
+    <div class="sw"><div class="chip" style="background:#FBEAEE;color:#292929">Aa</div><div class="meta"><b>Rose</b><code>#FBEAEE</code><span>Store link and social cards.</span></div></div>
+    <div class="sw"><div class="chip" style="background:#FCEAE9;color:#292929">Aa</div><div class="meta"><b>Blush</b><code>#FCEAE9</code><span>Secondary pastel card.</span></div></div>
+  </div>
+
+  <h2>Signals</h2>
+  <div class="grid">
+    <div class="sw"><div class="chip" style="background:#6D3BEB;color:#fff">Aa</div><div class="meta"><b>Agent purple</b><code>#6D3BEB</code><span>Anything the automated Sales Agent does.</span></div></div>
+    <div class="sw"><div class="chip" style="background:#B91C1C;color:#fff">Aa</div><div class="meta"><b>Alert red</b><code>#B91C1C</code><span>Unmet demand, errors.</span></div></div>
+  </div>
+
+  <h2>Contrast checks (WCAG)</h2>
+  <table>
+    <thead><tr><th>Pair</th><th>Ratio</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pair" style="background:#009444;color:#fff">White on Green</span></td><td>3.95:1</td><td class="warn">Large or bold text only (buttons 18px+ bold)</td></tr>
+      <tr><td><span class="pair" style="background:#fff;color:#007A38;border:1px solid #f2f2f2">Green #007A38 on White</span></td><td>5.47:1</td><td class="ok">Pass, any size</td></tr>
+      <tr><td><span class="pair" style="background:#fff;color:#009444;border:1px solid #f2f2f2">Green #009444 on White</span></td><td>3.95:1</td><td class="warn">Large text only; use #007A38 for links</td></tr>
+      <tr><td><span class="pair" style="background:#EAF6EF;color:#009444">Green on Mint</span></td><td>3.56:1</td><td class="warn">Large text only</td></tr>
+      <tr><td><span class="pair" style="background:#FFB60A;color:#202021">Ink on Amber</span></td><td>9.26:1</td><td class="ok">Pass, any size</td></tr>
+      <tr><td><span class="pair" style="background:#FFB60A;color:#fff">White on Amber</span></td><td>1.76:1</td><td class="no">Never</td></tr>
+      <tr><td><span class="pair" style="background:#fff;color:#292929;border:1px solid #f2f2f2">Charcoal on White</span></td><td>14.55:1</td><td class="ok">Pass</td></tr>
+      <tr><td><span class="pair" style="background:#F8F8F8;color:#454545">Slate on Band</span></td><td>9.03:1</td><td class="ok">Pass</td></tr>
+      <tr><td><span class="pair" style="background:#202021;color:#fff">White on Ink</span></td><td>16.28:1</td><td class="ok">Pass</td></tr>
+      <tr><td><span class="pair" style="background:#F0F7FF;color:#292929">Charcoal on Sky</span></td><td>13.48:1</td><td class="ok">Pass (all tints similar)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>In use</h2>
+  <div class="ui">
+    <div class="card" style="background:#fff;border:1px solid #f2f2f2">
+      <div class="mono" style="color:#007A38">FOR BUYERS</div>
+      <div style="font-family:Fraunces,serif;font-size:22px;font-weight:700;margin:6px 0">Buyers ask. Shops bid.</div>
+      <div style="color:#454545;font-size:14px;line-height:1.5">Post what you want once. Your money waits in escrow until it arrives.</div>
+      <div class="row">
+        <span class="btn" style="background:#009444;color:#fff;font-size:16px">Try the live demo</span>
+        <span class="btn" style="background:#fff;color:#292929;border-color:#e6e6e6">How escrow works</span>
+      </div>
+    </div>
+    <div class="card" style="background:#F0F7FF">
+      <span class="badge" style="background:#fff;color:#454545;border:1px solid #e6e6e6">Designed · next to build</span>
+      <div style="font-family:Fraunces,serif;font-size:20px;font-weight:700;margin:10px 0 6px">Offline POS</div>
+      <div style="color:#454545;font-size:14px;line-height:1.5">Keeps selling when the network drops.</div>
+      <div class="row"><span class="badge" style="background:#EAF6EF;color:#007A38">● Live on Solana devnet</span><span class="badge" style="background:#f1ecfd;color:#6D3BEB">Agent</span></div>
+    </div>
+    <div class="card" style="background:#FFB60A;color:#202021">
+      <div style="font-family:Fraunces,serif;font-size:22px;font-weight:700">Run a shop? Get your free store link.</div>
+      <div style="font-size:14px;margin:6px 0 12px">Free for good. No monthly fee.</div>
+      <span class="btn" style="background:#202021;color:#fff">See the free tools</span>
+    </div>
+    <div class="card" style="background:#202021;color:#fff">
+      <div class="brand" style="color:#fff">Bidazk<i>.</i></div>
+      <div style="color:#c9c9c9;font-size:14px;margin-top:8px">₦230,000 held in escrow</div>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:28px;font-weight:600;margin-top:4px">₦230,000</div>
+    </div>
+  </div>
+
+  <p class="note"><b>Note on the green:</b> #009444 is very close to Bumpa's brand green. Worth asking the designer whether to shift the hue slightly so Bidazk reads as its own brand.</p>
+
+  <footer>Bidazk brand working file · docs/brand/palette.html · fonts: Fraunces, Archivo, IBM Plex Mono</footer>
+</div>
+</body>
+</html>

@@ -59,7 +59,7 @@ const SHOPS: Shop[] = [
 const FAR = [
   { name: "Yaba", x: 470, y: 330 },
   { name: "Festac", x: 88, y: 372 },
-  { name: "Lekki", x: 548, y: 418 },
+  { name: "Ilupeju", x: 560, y: 180 },
 ];
 
 const naira = (n: number) => `₦${n.toLocaleString("en-NG")}`;
@@ -296,30 +296,100 @@ export default function MarketScene() {
       {/* ------------------------------------------------ map */}
       <div className={styles.map}>
         <svg className={styles.mapArt} viewBox="0 0 600 460" aria-hidden="true">
-          {/* Lagoon */}
+          <defs>
+            {/* City texture: small building blocks, repeated under the roads. */}
+            <pattern id="ms-blocks" width="46" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
+              <rect x="3" y="3" width="17" height="12" rx="2" className={styles.block} />
+              <rect x="24" y="3" width="19" height="12" rx="2" className={styles.block} />
+              <rect x="3" y="19" width="11" height="12" rx="2" className={styles.block} />
+              <rect x="18" y="19" width="25" height="12" rx="2" className={styles.block} />
+            </pattern>
+            <linearGradient id="ms-water" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#d7e8ee" />
+              <stop offset="1" stopColor="#bfd9e2" />
+            </linearGradient>
+            <path id="ms-ikorodu" d="M-10 52 C 140 112, 230 176, 300 246 S 430 360, 610 404" />
+            <path id="ms-allen" d="M392 10 C 372 130, 340 214, 384 320" />
+            <path id="ms-awolowo" d="M110 10 C 146 150, 196 276, 168 452" />
+          </defs>
+
+          {/* Land and city blocks */}
+          <rect width="600" height="460" className={styles.land} />
+          <rect width="600" height="460" fill="url(#ms-blocks)" />
+
+          {/* Parks */}
+          <path d="M432 132 c 26 -16 70 -10 80 14 c 10 24 -12 46 -44 46 c -32 0 -58 -38 -36 -60z" className={styles.park} />
+          <path d="M60 248 c 18 -14 52 -10 58 8 c 6 18 -14 34 -36 32 c -22 -2 -38 -26 -22 -40z" className={styles.park} />
+
+          {/* Lagoon, shoreline and bridge */}
           <path
             d="M0 400 C 90 370, 160 410, 250 395 S 420 350, 480 380 S 570 440, 600 420 L 600 460 L 0 460 Z"
-            className={styles.water}
+            fill="url(#ms-water)"
           />
-          <path d="M400 460 C 430 420, 520 400, 600 395 L 600 460 Z" className={styles.waterDeep} />
-          {/* Major roads */}
-          <path d="M40 60 C 160 120, 230 180, 300 250 S 420 360, 560 400" className={styles.roadCase} />
-          <path d="M40 60 C 160 120, 230 180, 300 250 S 420 360, 560 400" className={styles.road} />
-          <path d="M120 20 C 150 160, 200 280, 170 440" className={styles.roadCase} />
-          <path d="M120 20 C 150 160, 200 280, 170 440" className={styles.road} />
-          <path d="M380 20 C 360 140, 330 220, 380 330 S 470 420, 450 460" className={styles.roadCase} />
-          <path d="M380 20 C 360 140, 330 220, 380 330 S 470 420, 450 460" className={styles.road} />
-          {/* Minor roads */}
-          <path d="M0 220 C 120 200, 220 230, 340 205 S 520 170, 600 190" className={styles.minor} />
-          <path d="M60 330 C 160 300, 280 320, 420 290" className={styles.minor} />
-          <path d="M250 20 C 255 100, 240 160, 262 214" className={styles.minor} />
-          <path d="M470 120 C 500 200, 520 260, 590 300" className={styles.minor} />
+          <path
+            d="M0 400 C 90 370, 160 410, 250 395 S 420 350, 480 380 S 570 440, 600 420"
+            className={styles.shore}
+          />
+          <path d="M470 372 C 486 400, 500 428, 512 462" className={styles.bridgeCase} />
+          <path d="M470 372 C 486 400, 500 428, 512 462" className={styles.bridge} />
+
+          {/* Side streets */}
+          <g className={styles.street}>
+            <path d="M0 150 C 90 140, 170 160, 250 150" />
+            <path d="M0 300 C 110 288, 210 300, 330 286" />
+            <path d="M210 10 C 216 90, 232 170, 262 214" />
+            <path d="M262 214 C 300 236, 340 236, 420 224" />
+            <path d="M300 10 C 296 70, 300 120, 320 170" />
+            <path d="M470 110 C 500 190, 520 250, 600 290" />
+            <path d="M420 224 C 470 214, 540 206, 600 210" />
+            <path d="M250 330 C 260 360, 270 380, 280 398" />
+            <path d="M40 200 C 70 230, 80 270, 86 320" />
+            <path d="M500 20 C 494 70, 486 100, 470 110" />
+            <path d="M330 286 C 360 300, 380 320, 384 320" />
+          </g>
+
+          {/* Main roads */}
+          <use href="#ms-awolowo" className={styles.roadCase} />
+          <use href="#ms-awolowo" className={styles.road} />
+          <use href="#ms-allen" className={styles.roadCase} />
+          <use href="#ms-allen" className={styles.road} />
+          {/* Expressway, yellow like a real map */}
+          <use href="#ms-ikorodu" className={styles.highwayCase} />
+          <use href="#ms-ikorodu" className={styles.highway} />
+
+          {/* Road names */}
+          <text className={styles.roadName} dy="-7">
+            <textPath href="#ms-ikorodu" startOffset="8%">Ikorodu Road</textPath>
+          </text>
+          <text className={styles.roadName} dy="-6">
+            <textPath href="#ms-allen" startOffset="12%">Allen Avenue</textPath>
+          </text>
+          <text className={styles.roadName} dy="-6">
+            <textPath href="#ms-awolowo" startOffset="62%">Obafemi Awolowo Way</textPath>
+          </text>
+
           {/* Area names */}
-          <text x="230" y="250" className={styles.area}>IKEJA</text>
-          <text x="420" y="70" className={styles.area}>MARYLAND</text>
-          <text x="60" y="180" className={styles.area}>AGEGE</text>
-          <text x="455" y="250" className={styles.area}>YABA</text>
-          <text x="40" y="430" className={styles.areaWater}>LAGOS LAGOON</text>
+          <text x="226" y="262" className={styles.area}>IKEJA</text>
+          <text x="440" y="96" className={styles.area}>MARYLAND</text>
+          <text x="34" y="190" className={styles.area}>AGEGE</text>
+          <text x="470" y="262" className={styles.area}>YABA</text>
+          <text x="330" y="430" className={styles.areaWater}>LAGOS LAGOON</text>
+
+          {/* North arrow */}
+          <g transform="translate(28 34)" className={styles.compass}>
+            <circle r="14" />
+            <path d="M0 -9 L5 5 L0 2 L-5 5 Z" />
+            <text y="-17" textAnchor="middle">N</text>
+          </g>
+
+          {/* Delivery route, once the buyer accepts */}
+          {accepted && (
+            <path
+              key={`route-${Math.floor(clock / LOOP_MS)}`}
+              d="M318 278 C 300 262, 290 250, 282 240 S 268 222, 262 214"
+              className={`${styles.route} ${reduced ? "" : styles.routeDraw}`}
+            />
+          )}
 
           {/* Search radius */}
           {pinsLit > 0 || now >= T.sent ? (
@@ -393,6 +463,7 @@ export default function MarketScene() {
 
         {/* The buyer */}
         <div className={styles.buyerPin} style={{ left: pct(BUYER.x, 600), top: pct(BUYER.y, 460) }}>
+          {!reduced && <span className={styles.buyerHalo} aria-hidden="true" />}
           <span className={styles.buyerDot}>You</span>
         </div>
 
@@ -421,6 +492,12 @@ export default function MarketScene() {
             </motion.div>
           )}
         </AnimatePresence>
+
+        <div className={styles.scale} aria-hidden="true">
+          <span className={styles.scaleBar} />
+          <span>2 km</span>
+        </div>
+        <span className={styles.mapNote}>Illustrative map</span>
 
         <span className={styles.mapCaption}>
           {now < T.sent

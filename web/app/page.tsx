@@ -3,7 +3,12 @@ import styles from "./page.module.css";
 import Image from "next/image";
 import MarketScene from "./market-scene";
 import HeroTabs from "./hero-tabs";
+import FeatureMarquee from "./feature-marquee";
+import PosScene from "./pos-scene";
+import StoreLinkScene from "./store-link-scene";
+import RestockScene from "./restock-scene";
 import Faq from "./faq-list";
+import Logo from "./logo";
 import RequestScene from "./request-scene";
 import { CATALOG } from "./demo/catalog";
 import {
@@ -14,6 +19,30 @@ import {
   StaggerCard,
   SlideInRow,
 } from "./motion";
+
+function Orbit({ icons }: { icons: [string, string] }) {
+  return (
+    <>
+      <span className={styles.orbitRing} aria-hidden="true" />
+      {icons.map((d, i) => (
+        <span key={i} className={`${styles.orbitIcon} ${i ? styles.orbitIconB : styles.orbitIconA}`} aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d={d} fill="currentColor" fillRule="evenodd" />
+          </svg>
+        </span>
+      ))}
+    </>
+  );
+}
+
+const ICON = {
+  wifiOff: "M2.3 3.7 3.7 2.3l18 18-1.4 1.4-6.2-6.2a3 3 0 0 0-4 .8L8.7 14.8a5 5 0 0 1 3-1.6L9.4 10.9a8 8 0 0 0-3.5 2.1L4.5 11.6a10 10 0 0 1 3.4-2.2L5.6 7.1A13 13 0 0 0 2.6 9L1.2 7.6a15 15 0 0 1 2.9-2L2.3 3.7zM12 18a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z",
+  receipt: "M5 3h14v18l-2.3-1.4L14.3 21 12 19.6 9.7 21l-2.4-1.4L5 21V3zm3 5v2h8V8H8zm0 4v2h5v-2H8z",
+  link: "M10.6 13.4a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.1 1.1 1.4 1.4 1.1-1.1a2 2 0 0 1 2.9 2.9l-3 3a2 2 0 0 1-2.9 0l-1.4 1.4zm2.8-2.8a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.1-1.1-1.4-1.4-1.1 1.1a2 2 0 0 1-2.9-2.9l3-3a2 2 0 0 1 2.9 0l1.4-1.4z",
+  bag: "M7 8V7a5 5 0 0 1 10 0v1h2.2l-1 13H5.8l-1-13H7zm2 0h6V7a3 3 0 0 0-6 0v1z",
+  bell: "M12 2a6 6 0 0 1 6 6v4.6l1.7 3.4H4.3L6 12.6V8a6 6 0 0 1 6-6zm-2.5 16h5a2.5 2.5 0 0 1-5 0z",
+  chart: "M4 20V10h3.5v10H4zm6.25 0V4h3.5v16h-3.5zM16.5 20v-7H20v7h-3.5z",
+};
 
 /* Copy describes the full product. Anything that looks live is live: every
    board card opens that item in the working escrow demo. Testimonials are illustrative and must be
@@ -90,7 +119,7 @@ const quotes = [
     store: "tchetty-gadgets.bidazk.com",
     meta: "Electronics · Ojota",
     text: "It bid ₦82,000 at midnight while my shop was locked, and in the morning it told me exactly why. I would have slept through that sale.",
-    face: { skin: "#8d5524", hair: "#2b1a10", cloth: "#14a800", bg: "#f0fbe9" },
+    face: { skin: "#8d5524", hair: "#2b1a10", cloth: "#00844a", bg: "#eaf6ef" },
   },
   {
     name: "Mama Ify Provisions",
@@ -118,7 +147,7 @@ const quotes = [
     store: "bright-power.bidazk.com",
     meta: "Generators · Ajah",
     text: "It showed me thirty-one people near me asked for a 3.5KVA last week and only four shops had one. I stocked six the next day and they went.",
-    face: { skin: "#5f3a20", hair: "#160d06", cloth: "#0c7a00", bg: "#f0fbe9" },
+    face: { skin: "#5f3a20", hair: "#160d06", cloth: "#046f3e", bg: "#eaf6ef" },
   },
   {
     name: "Zainab Phone Hub",
@@ -139,7 +168,7 @@ const quotes = [
     store: "emeka-cool-breeze.bidazk.com",
     meta: "Appliances · Surulere",
     text: "Every customer gets a receipt on WhatsApp before they leave the shop. People take you seriously when they see that.",
-    face: { skin: "#6b4226", hair: "#180f07", cloth: "#0f8a00", bg: "#f0fbe9" },
+    face: { skin: "#6b4226", hair: "#180f07", cloth: "#00844a", bg: "#eaf6ef" },
   },
 ];
 
@@ -150,9 +179,9 @@ export default function Home() {
       <header className={styles.header}>
         <nav className={styles.nav}>
           <div className={`${styles.inner} ${styles.navInner}`}>
-            <span className={styles.brand}>
-              Bidazk<span className={styles.brandDot}>.</span>
-            </span>
+            <Link className={styles.brand} href="/" aria-label="Bidazk home">
+              <Logo size={30} />
+            </Link>
             <div className={styles.navLinks}>
               <a className={styles.navLink} href="#board">Requests</a>
               <a className={styles.navLink} href="#agent">How bidding works</a>
@@ -187,27 +216,8 @@ export default function Home() {
           <MarketScene />
         </section>
 
-        {/* Trust band */}
-        <div className={styles.inner}>
-          <Reveal className={styles.trustBand}>
-            <span className={styles.trustItem}>
-              <span className={styles.trustMark}>₦</span>
-              Escrow on every order
-            </span>
-            <span className={styles.trustItem}>
-              <span className={styles.trustMark}>◎</span>
-              Settled on Solana
-            </span>
-            <span className={styles.trustItem}>
-              <span className={styles.trustMark}>0</span>
-              Free to post, free to sell
-            </span>
-            <span className={styles.trustItem}>
-              <span className={styles.trustMark}>km</span>
-              Matched inside your radius
-            </span>
-          </Reveal>
-        </div>
+        {/* Everything the platform does, in one moving strip */}
+        <FeatureMarquee />
 
         {/* Tinted feature panels */}
         <section className={`${styles.inner} ${styles.section}`}>
@@ -241,65 +251,30 @@ export default function Home() {
                 <div>
                   <h3 className={styles.h3}>Sell from the counter, not the laptop</h3>
                   <p className={styles.body}>
-                    Scan a barcode, take the money, send the receipt. It keeps
-                    working when the network drops and syncs the moment your
-                    data comes back.
+                    Scan, take the money, send the receipt. The POS keeps
+                    selling when the network drops and syncs when data comes back.
                   </p>
+                  <Link className={styles.panelLink} href="/shops#pos">Learn more →</Link>
                 </div>
-                <div className={styles.mock}>
-                  <div className={styles.mockBar}>
-                    <span>Point of sale</span>
-                    <span className={styles.tag}>Offline</span>
-                  </div>
-                  <div className={styles.mockBody}>
-                    <div className={styles.mockRow}><span>Ankara wax print · 6 yd</span><span className="figure">₦9,000</span></div>
-                    <div className={styles.mockRow}><span>Phone case · clear</span><span className="figure">₦3,400</span></div>
-                    <div className={styles.mockDivider} />
-                    <div className={`${styles.mockRow} ${styles.mockRowStrong}`}>
-                      <span>Total due</span><span className="money">₦12,400</span>
-                    </div>
-                  </div>
+                <div className={`${styles.panelVisual} ${styles.panelVisualTablet}`}>
+                  <Orbit icons={[ICON.wifiOff, ICON.receipt]} />
+                  <PosScene />
                 </div>
-                <a className={styles.panelLink} href="#merchants">See the POS →</a>
               </StaggerItem>
 
               <StaggerItem className={`${styles.panel} ${styles.tintBlush}`}>
                 <div>
                   <h3 className={styles.h3}>Your own store link, free</h3>
                   <p className={styles.body}>
-                    Every item you add shows up on your own web store at
-                    store.bidazk.com. Share it on WhatsApp, put it in your bio,
-                    print it on your signage.
+                    Everything you stock shows up on your own store page. Drop
+                    the link in a chat, your bio or your signage.
                   </p>
+                  <Link className={styles.panelLink} href="/shops#store-link">Learn more →</Link>
                 </div>
-                <div className={styles.mock}>
-                  <div className={styles.mockBar}>
-                    <span>store.bidazk.com/ade-gadgets</span>
-                  </div>
-                  <div className={styles.mockBody}>
-                    <div className={styles.storeGrid}>
-                      {CATALOG.filter((item) => [1, 2, 5, 6, 7, 8].includes(item.id)).map((item) => (
-                        <div className={styles.storeTile} key={item.id}>
-                          <span className={styles.storeSwatch}>
-                            <Image
-                              className={styles.storeImage}
-                              src={item.image}
-                              alt=""
-                              width={240}
-                              height={180}
-                              sizes="120px"
-                            />
-                          </span>
-                          <span className={styles.storeName}>{item.name}</span>
-                          <span className={`${styles.storePrice} figure`}>
-                            ₦{item.naira.toLocaleString("en-NG")}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
+                <div className={styles.panelVisual}>
+                  <Orbit icons={[ICON.link, ICON.bag]} />
+                  <StoreLinkScene />
                 </div>
-                <a className={styles.panelLink} href="#merchants">Set up a store →</a>
               </StaggerItem>
             </div>
 
@@ -307,22 +282,15 @@ export default function Home() {
               <div>
                 <h3 className={styles.h3}>Know what to stock before you buy it</h3>
                 <p className={styles.body}>
-                  We can see what people asked for and nobody could supply.
-                  That gap becomes a straight answer: this many buyers near you
-                  wanted this last week, and it was not on any shelf.
+                  When people near you ask for something nobody has, you hear
+                  about it first. Add it to your stock and your agent starts
+                  bidding on those requests.
                 </p>
-                <a className={styles.panelLink} href="#agent">How matching works →</a>
+                <Link className={styles.panelLink} href="/shops#restock-alerts">Learn more →</Link>
               </div>
-              <div className={styles.mock}>
-                <div className={styles.mockBar}>
-                  <span>Demand near Yaba</span>
-                  <span className={styles.tag}>Last 7 days</span>
-                </div>
-                <div className={styles.mockBody}>
-                  <div className={styles.mockRow}><span>Air Force 1 · size 43</span><span className="figure">17 asked · 0 supplied</span></div>
-                  <div className={styles.mockRow}><span>Gas cylinder · 12.5kg</span><span className="figure">31 asked · 4 supplied</span></div>
-                  <div className={styles.mockRow}><span>Standing fan · 18&quot;</span><span className="figure">22 asked · 9 supplied</span></div>
-                </div>
+              <div className={styles.panelVisual}>
+                <Orbit icons={[ICON.bell, ICON.chart]} />
+                <RestockScene />
               </div>
             </StaggerItem>
           </Stagger>
@@ -530,6 +498,7 @@ export default function Home() {
                   </div>
                 </div>
               </div>
+              <Link className={styles.panelLink} href="/shops">See all shop tools →</Link>
             </div>
 
             <div className={styles.posWrap}>
@@ -584,7 +553,7 @@ export default function Home() {
                   Only ever aggregated and anonymised. No report can be traced
                   back to a person.
                 </p>
-                <Link className={styles.btnGhost} href="/pitch#unique">
+                <Link className={styles.btnGhost} href="/faq?topic=brands">
                   How the demand data works
                 </Link>
               </Reveal>
@@ -687,12 +656,12 @@ export default function Home() {
           <div className={styles.inner}>
             <h2 className={styles.amberTitle}>Run a shop? Get your free store link.</h2>
             <p className={styles.amberSub}>
-              Stock list, till and your own store page to share on WhatsApp.
+              Stock list, POS and your own store page to share on WhatsApp.
               Your stock brings buyers to you. Free for good.
             </p>
-            <a className={styles.amberBtn} href="#merchants">
+            <Link className={styles.amberBtn} href="/shops">
               See the free tools
-            </a>
+            </Link>
           </div>
         </section>
 
@@ -724,9 +693,7 @@ export default function Home() {
         <div className={styles.inner}>
         <div className={styles.footerGrid}>
           <div className={styles.footerCol}>
-            <span className={styles.brand}>
-              Bidazk<span className={styles.brandDot}>.</span>
-            </span>
+            <Logo onDark size={32} />
             <p className={styles.footerBlurb}>
               The reverse marketplace for physical goods. Buyers ask, shops bid,
               escrow holds the money until it is delivered.
@@ -745,8 +712,8 @@ export default function Home() {
           <div className={styles.footerCol}>
             <h4>Sell</h4>
             <ul>
-              <li><a href="#merchants">Merchant tools</a></li>
-              <li><a href="#merchants">Scan-to-Pay POS</a></li>
+              <li><Link href="/shops">Shop tools</Link></li>
+              <li><Link href="/shops#pos">Offline POS</Link></li>
             </ul>
           </div>
           <div className={styles.footerCol}>

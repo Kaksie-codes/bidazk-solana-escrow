@@ -380,8 +380,9 @@
   width: 100%;
   aspect-ratio: 600 / 460;
   border-radius: 16px;
-  background: #eef3ec;
+  background: #f1efe8;
   overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(20, 23, 20, 0.06);
 }
 
 @media (min-width: 820px) {
@@ -408,15 +409,15 @@
 
 .roadCase {
   fill: none;
-  stroke: #d9e2d6;
-  stroke-width: 11;
+  stroke: #dcd8cc;
+  stroke-width: 12;
   stroke-linecap: round;
 }
 
 .road {
   fill: none;
   stroke: #ffffff;
-  stroke-width: 7;
+  stroke-width: 8;
   stroke-linecap: round;
 }
 
@@ -430,28 +431,31 @@
 .area {
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  fill: #9aaa97;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  fill: #a39f92;
+  paint-order: stroke;
+  stroke: #f1efe8;
+  stroke-width: 3px;
 }
 
 .areaWater {
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 10px;
-  letter-spacing: 0.2em;
-  fill: #7fb2b9;
+  letter-spacing: 0.24em;
+  fill: #6c9fae;
 }
 
 .radius {
-  fill: rgba(12, 122, 0, 0.06);
-  stroke: rgba(12, 122, 0, 0.45);
+  fill: rgba(0, 132, 74, 0.07);
+  stroke: rgba(0, 132, 74, 0.55);
   stroke-width: 1.5;
-  stroke-dasharray: 5 5;
+  stroke-dasharray: 6 5;
 }
 
 .ripple {
   fill: none;
-  stroke: rgba(12, 122, 0, 0.5);
+  stroke: rgba(0, 132, 74, 0.5);
   stroke-width: 2;
   transform-box: fill-box;
   transform-origin: center;
@@ -481,8 +485,10 @@
   font-size: 0.66rem;
   font-weight: 700;
   color: var(--green-700);
-  background: #eef3ec;
-  padding: 0 0.25rem;
+  background: #ffffff;
+  padding: 0.05rem 0.35rem;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px -2px rgba(0, 0, 0, 0.2);
 }
 
 .farPin {
@@ -498,14 +504,14 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #c9d3c7;
-  border: 2px solid #eef3ec;
+  background: #bdb8aa;
+  border: 2px solid #f1efe8;
 }
 
 .farLabel {
   font-size: 0.6rem;
   font-weight: 600;
-  color: #9aaa97;
+  color: #8a8577;
   white-space: nowrap;
 }
 
@@ -531,27 +537,30 @@
 }
 
 .shopMarkWrap {
+  position: relative;
   display: block;
   padding: 3px;
   border-radius: 11px;
   background: #ffffff;
-  box-shadow: 0 6px 14px -6px rgba(0, 30, 0, 0.45);
+  box-shadow: 0 8px 16px -6px rgba(20, 23, 20, 0.45);
 }
 
 .shopWon {
   box-shadow:
     0 0 0 3px var(--green-600),
-    0 8px 18px -6px rgba(12, 122, 0, 0.55);
+    0 8px 18px -6px rgba(0, 132, 74, 0.55);
 }
 
 .shopName {
   font-size: 0.66rem;
-  font-weight: 650;
-  color: #3d4a3b;
+  font-weight: 700;
+  color: #2b2f2c;
   white-space: nowrap;
-  background: rgba(238, 243, 236, 0.9);
-  padding: 0 0.25rem;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 0.05rem 0.35rem;
   border-radius: 4px;
+  margin-top: 0.3rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
 .bubble {
@@ -800,5 +809,198 @@
   /* Too crowded at this size; the bids show in the phone right below. */
   .bubble {
     display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- map detail */
+
+.land {
+  fill: #f1efe8;
+}
+
+.block {
+  fill: #e9e6dd;
+}
+
+.park {
+  fill: #d6e8cc;
+}
+
+.shore {
+  fill: none;
+  stroke: #a9cdd8;
+  stroke-width: 1.5;
+}
+
+.street path {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.highwayCase {
+  fill: none;
+  stroke: #e9c46a;
+  stroke-width: 14;
+  stroke-linecap: round;
+}
+
+.highway {
+  fill: none;
+  stroke: #fbe3a0;
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+
+.bridgeCase {
+  fill: none;
+  stroke: #9fb9c2;
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+
+.bridge {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.roadName {
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  fill: #8a8577;
+  paint-order: stroke;
+  stroke: #f1efe8;
+  stroke-width: 2.5px;
+}
+
+.compass circle {
+  fill: rgba(255, 255, 255, 0.9);
+  stroke: #dcd8cc;
+}
+
+.compass path {
+  fill: #2b2f2c;
+}
+
+.compass text {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 8px;
+  font-weight: 700;
+  fill: #2b2f2c;
+}
+
+/* Delivery route: draws itself from the shop to the buyer. */
+.route {
+  fill: none;
+  stroke: var(--green-700);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 2 7;
+}
+
+.routeDraw {
+  stroke-dasharray: 140;
+  stroke-dashoffset: 140;
+  animation: routeDraw 1.2s ease-out 0.2s forwards;
+}
+
+@keyframes routeDraw {
+  to {
+    stroke-dashoffset: 0;
+    stroke-dasharray: 140;
+  }
+}
+
+/* Pin pointer under each shop logo, and a soft ground shadow. */
+.shopMarkWrap::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  margin-left: -5px;
+  border: 5px solid transparent;
+  border-bottom: 0;
+  border-top-color: #ffffff;
+}
+
+.shopMarkWrap::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -11px;
+  width: 18px;
+  height: 5px;
+  margin-left: -9px;
+  border-radius: 50%;
+  background: rgba(20, 23, 20, 0.18);
+  filter: blur(1px);
+}
+
+/* The buyer: a slow pulsing halo. */
+.buyerHalo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 38px;
+  height: 38px;
+  margin: -19px 0 0 -19px;
+  border-radius: 50%;
+  background: rgba(20, 23, 20, 0.25);
+  animation: halo 2.4s ease-out infinite;
+}
+
+@keyframes halo {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+.scale {
+  position: absolute;
+  right: 0.9rem;
+  bottom: 2.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.6rem;
+  font-weight: 600;
+  color: #6f6b60;
+}
+
+.scaleBar {
+  width: 44px;
+  height: 5px;
+  border: 1.5px solid #6f6b60;
+  border-top: 0;
+}
+
+.mapNote {
+  position: absolute;
+  right: 0.9rem;
+  bottom: 0.9rem;
+  font-size: 0.6rem;
+  color: #8a8577;
+  background: rgba(241, 239, 232, 0.85);
+  padding: 0 0.25rem;
+  border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .buyerHalo,
+  .routeDraw {
+    animation: none;
+  }
+  .routeDraw {
+    stroke-dashoffset: 0;
   }
 }

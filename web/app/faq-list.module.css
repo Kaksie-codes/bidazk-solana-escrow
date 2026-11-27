@@ -120,7 +120,7 @@
 
 .itemOpen {
   border-color: var(--green-200);
-  box-shadow: 0 14px 32px -22px rgba(14, 125, 0, 0.45);
+  box-shadow: 0 14px 32px -22px rgba(0, 132, 74, 0.45);
 }
 
 .itemOpen::before {

@@ -1,0 +1,52 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bidazk</title>
+<style>
+  html, body { margin:0; height:100%; }
+  body { background:var(--bg-canvas); color:var(--ink); font-family:var(--font-sans); overflow:hidden; }
+  .cover { position:relative; height:288px; overflow:hidden; }
+  .art { position:absolute; top:0; left:480px; width:480px; height:288px; overflow:hidden; }
+  .art svg { display:block; width:480px; height:288px; }
+  .green { fill:var(--green-500); }
+  .amber { fill:var(--amber-500); }
+  .ink { fill:var(--ink); }
+  .mint { fill:var(--tint-mint); }
+  .hole { fill:var(--bg-canvas); }
+  .words { position:absolute; left:var(--space-8); bottom:var(--space-8); max-width:440px; }
+  .name { margin:0; font-family:var(--font-display); font-size:112px; line-height:.92; font-weight:700; letter-spacing:-.02em; color:var(--ink); }
+  .dot { color:var(--green-500); }
+  .tag { margin:var(--space-3) 0 0 4px; font-size:14px; line-height:20px; color:var(--text-muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      green-500 Ask Tag slab 192×272 bleeding off the top (the brand, largest) · amber-500 128×112 (one accent, as on a page) · ink 144×208 bleeding off the right edge (the footer) · tint-mint 128×64 (relief) — ≈38% of 960×288
+  arrangement one tall green tag with satellites, bottoms on one line space-8 above the edge, space-4 gutters
+  pattern     punch holes, from "the tag's punched hole echoes the green full stop": space-4-wide discs cut in bg-canvas, one at the tag point, a 2×4 grid on ink at a space-8 pitch, three on amber
+  scales      sides in space-4 multiples; gutters space-4; pitch space-8; corners radius-lg; holes r = half of space-4
+-->
+<path class="green" d="M16 -16H156Q164 -16 169 -9.6L204 108Q208 120 204 132L169 249.6Q164 256 156 256H32Q16 256 16 240Z"/>
+<circle class="hole" cx="168" cy="120" r="8"/>
+<rect class="mint" x="224" y="16" width="112" height="64" rx="16"/>
+<rect class="amber" x="224" y="96" width="112" height="160" rx="16"/>
+<rect class="ink" x="352" y="48" width="144" height="208" rx="16"/>
+<circle class="hole" cx="384" cy="96" r="8"/><circle class="hole" cx="416" cy="96" r="8"/>
+<circle class="hole" cx="384" cy="128" r="8"/><circle class="hole" cx="416" cy="128" r="8"/>
+<circle class="hole" cx="384" cy="160" r="8"/><circle class="hole" cx="416" cy="160" r="8"/>
+<circle class="hole" cx="384" cy="192" r="8"/><circle class="hole" cx="416" cy="192" r="8"/>
+<circle class="hole" cx="256" cy="224" r="8"/><circle class="hole" cx="288" cy="224" r="8"/><circle class="hole" cx="256" cy="192" r="8"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">Bidazk<span class="dot">.</span></h1>
+<p class="tag">Buyers ask. Shops bid. Escrow holds the money.</p>
+</div>
+</div>
+</body>
+</html>

@@ -1706,7 +1706,7 @@ button.product:hover {
 .termProgress span {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, #14a800, #8ddc63);
+  background: linear-gradient(90deg, #00844a, #7ad59c);
   box-shadow: 0 0 10px #52c521;
   transition: width 0.35s ease;
 }

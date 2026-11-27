@@ -11,18 +11,18 @@ import "./globals.css";
    this product the numbers are the content. */
 const fraunces = Fraunces({
   variable: "--font-display",
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   axes: ["SOFT", "WONK", "opsz"],
 });
 
 const archivo = Archivo({
   variable: "--font-sans",
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
 });
 
 const plexMono = IBM_Plex_Mono({
   variable: "--font-mono",
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   weight: ["400", "500", "600", "700"],
 });
 

@@ -20,7 +20,7 @@ const layers = [
   {
     tag: "Free",
     title: "Merchant tools",
-    body: "Stock list, receipts, a till that works offline, a free shop website, a customer list. Free permanently.",
+    body: "Stock list, receipts, a POS that works offline, a free shop website, a customer list. Free permanently.",
     why: "Brings merchants in, and turns their stock into data we can match against.",
   },
   {
@@ -70,7 +70,7 @@ const unique = [
   },
   {
     title: "Free tools build a stock map nobody can buy",
-    body: "Small shops publish their stock nowhere. Bidazk gets it by giving away the tools they use every day. Every sale on the till updates a live, location-tagged map of what is in stock, where. That map is the moat.",
+    body: "Small shops publish their stock nowhere. Bidazk gets it by giving away the tools they use every day. Every sale on the POS updates a live, location-tagged map of what is in stock, where. That map is the moat.",
   },
   {
     title: "The shop does not need to be online",
@@ -86,7 +86,7 @@ const unique = [
   },
   {
     title: "Built for how Nigeria trades",
-    body: "The till works offline through network cuts. Matching stays inside the buyer's radius. In-person handover is supported. The shop website goes straight into a WhatsApp status.",
+    body: "The POS works offline through network cuts. Matching stays inside the buyer's radius. In-person handover is supported. The shop website goes straight into a WhatsApp status.",
   },
 ];
 
@@ -159,7 +159,7 @@ const versus = [
 const beyond = [
   {
     title: "Scan to pay, in the shop",
-    body: "Solana Pay turns a QR code at the counter into a payment request. The same scan can pay into escrow for a phone that arrives tomorrow, which fits Bidazk's in-store till.",
+    body: "Solana Pay turns a QR code at the counter into a payment request. The same scan can pay into escrow for a phone that arrives tomorrow, which fits Bidazk's in-store POS.",
   },
   {
     title: "Diaspora buyers",
@@ -230,7 +230,7 @@ const faqs = [
   },
   {
     q: "Why would merchants join before there are buyers?",
-    a: "Because the tools are free and useful on day one: stock, till, receipts, a shop website. The marketplace is what they get on top.",
+    a: "Because the tools are free and useful on day one: stock, POS, receipts, a shop website. The marketplace is what they get on top.",
   },
 ];
 
@@ -363,7 +363,7 @@ export default function PitchPage() {
             <article className={styles.card}>
               <h3 className={styles.h3}>The merchant</h3>
               <ol className={styles.steps}>
-                <li>Runs the shop on the free tools: stock list, till, receipts, website.</li>
+                <li>Runs the shop on the free tools: stock list, POS, receipts, website.</li>
                 <li>Because stock is already recorded, matching requests arrive by themselves.</li>
                 <li>Sets a floor price once: “never sell this below ₦480,000.”</li>
                 <li>Turns on the Sales Agent, which bids on matching requests automatically, inside that floor.</li>

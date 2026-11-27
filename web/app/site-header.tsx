@@ -1,14 +1,15 @@
 import Link from "next/link";
+import Logo from "./logo";
 import styles from "./site.module.css";
 
 /* Slim header for inner pages. The landing page keeps its own two-bar
    header; this one only has to get people home and between the escrow pages. */
-export default function SiteHeader({ current }: { current?: "pitch" | "how" | "demo" | "faq" }) {
+export default function SiteHeader({ current }: { current?: "pitch" | "how" | "shops" | "demo" | "faq" }) {
   return (
     <header className={styles.header}>
       <div className={`${styles.inner} ${styles.headerInner}`}>
-        <Link className={styles.brand} href="/">
-          Bidazk<span className={styles.brandDot}>.</span>
+        <Link className={styles.brand} href="/" aria-label="Bidazk home">
+          <Logo size={28} />
         </Link>
         <nav className={styles.links}>
           <Link
@@ -24,6 +25,13 @@ export default function SiteHeader({ current }: { current?: "pitch" | "how" | "d
             aria-current={current === "how" ? "page" : undefined}
           >
             How it works
+          </Link>
+          <Link
+            className={styles.link}
+            href="/shops"
+            aria-current={current === "shops" ? "page" : undefined}
+          >
+            For shops
           </Link>
           <Link
             className={styles.link}

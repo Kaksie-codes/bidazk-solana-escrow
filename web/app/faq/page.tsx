@@ -12,7 +12,18 @@ export const metadata: Metadata = {
 
 /* Every question in one place. Same component as the landing page FAQ,
    opened on "All" instead of "Buyers". */
-export default function FaqPage() {
+const TOPICS = ["all", "buyers", "shops", "brands", "solana"] as const;
+type TopicParam = (typeof TOPICS)[number];
+
+/* ?topic=brands (etc.) opens the list on that topic, so other pages can link
+   straight to the questions they are about. */
+export default async function FaqPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ topic?: string }>;
+}) {
+  const { topic } = await searchParams;
+  const initial: TopicParam = TOPICS.includes(topic as TopicParam) ? (topic as TopicParam) : "all";
   return (
     <>
       <SiteHeader current="faq" />
@@ -31,7 +42,7 @@ export default function FaqPage() {
           className={styles.inner}
           style={{ paddingBottom: "clamp(3rem, 7vw, 5rem)" }}
         >
-          <Faq initialTopic="all" />
+          <Faq key={initial} initialTopic={initial} />
           <p style={{ marginTop: "2.5rem", textAlign: "center" }}>
             <Link href="/" style={{ fontWeight: 600, color: "var(--green-700)" }}>
               ← Back to the home page

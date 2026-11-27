@@ -1,0 +1,392 @@
+{
+  "v": 3,
+  "assetGroups": {
+    "Brand sheet": {
+      "files": {
+        "bidazk-brand-sheet.pdf": {
+          "blob": "5048b45c2bbe708c0911285639b68353",
+          "name": "bidazk-brand-sheet.pdf",
+          "size": 129159,
+          "type": "application/pdf"
+        },
+        "bidazk-brand-sheet.png": {
+          "blob": "f68f72b729b339ddd081afc6052f9992",
+          "name": "bidazk-brand-sheet.png",
+          "size": 238499,
+          "type": "image/png"
+        }
+      },
+      "name": "Brand sheet",
+      "order": [
+        "bidazk-brand-sheet.png",
+        "bidazk-brand-sheet.pdf"
+      ],
+      "tile": "l"
+    },
+    "Code": {
+      "files": {},
+      "name": "Code",
+      "order": [],
+      "tile": "s"
+    },
+    "Icons": {
+      "files": {
+        "agent.svg": {
+          "blob": "6d9313b9e2adcda3a6327b339e477cb1",
+          "name": "agent.svg",
+          "size": 377,
+          "type": "image/svg+xml"
+        },
+        "alert.svg": {
+          "blob": "51c4d6770c9bd677df3c2c82fd2b4bc9",
+          "name": "alert.svg",
+          "size": 321,
+          "type": "image/svg+xml"
+        },
+        "bell.svg": {
+          "blob": "294ad7ac1d34c75866932abf921fbccc",
+          "name": "bell.svg",
+          "size": 300,
+          "type": "image/svg+xml"
+        },
+        "bid-tag.svg": {
+          "blob": "7d22413c32df33de3b086190daf6b745",
+          "name": "bid-tag.svg",
+          "size": 360,
+          "type": "image/svg+xml"
+        },
+        "check.svg": {
+          "blob": "9b79bfe2ffada4a8a68f722424ff9781",
+          "name": "check.svg",
+          "size": 266,
+          "type": "image/svg+xml"
+        },
+        "delivery.svg": {
+          "blob": "56b5ae3f80fa16a269c4493cca87c571",
+          "name": "delivery.svg",
+          "size": 333,
+          "type": "image/svg+xml"
+        },
+        "escrow.svg": {
+          "blob": "5a405eb12af9567065e441ba5bde56d6",
+          "name": "escrow.svg",
+          "size": 314,
+          "type": "image/svg+xml"
+        },
+        "location.svg": {
+          "blob": "94a026ab592344b5f1199c930a1cff98",
+          "name": "location.svg",
+          "size": 295,
+          "type": "image/svg+xml"
+        },
+        "naira.svg": {
+          "blob": "44428c49744279bbc713cc37d7632488",
+          "name": "naira.svg",
+          "size": 279,
+          "type": "image/svg+xml"
+        },
+        "offline.svg": {
+          "blob": "075b885cdb22a6da7db1747e27c111ff",
+          "name": "offline.svg",
+          "size": 421,
+          "type": "image/svg+xml"
+        },
+        "pos.svg": {
+          "blob": "cdbac36c8039573793e9bd5bef53f288",
+          "name": "pos.svg",
+          "size": 361,
+          "type": "image/svg+xml"
+        },
+        "receipt.svg": {
+          "blob": "44b4cd0e7fa17f3452aac2f1285af9f2",
+          "name": "receipt.svg",
+          "size": 273,
+          "type": "image/svg+xml"
+        },
+        "request.svg": {
+          "blob": "1516d3ed458a01cd2a83046dd037e53d",
+          "name": "request.svg",
+          "size": 299,
+          "type": "image/svg+xml"
+        },
+        "share.svg": {
+          "blob": "20e2e621b47daddf0a3fc39a81a5b52c",
+          "name": "share.svg",
+          "size": 360,
+          "type": "image/svg+xml"
+        },
+        "shop.svg": {
+          "blob": "288392a64e1b1f4099db979b7a5b3641",
+          "name": "shop.svg",
+          "size": 349,
+          "type": "image/svg+xml"
+        },
+        "stock.svg": {
+          "blob": "8dcf2353b520a7361da9034c5df2f9e9",
+          "name": "stock.svg",
+          "size": 282,
+          "type": "image/svg+xml"
+        }
+      },
+      "name": "Icons",
+      "order": [
+        "agent.svg",
+        "alert.svg",
+        "bell.svg",
+        "bid-tag.svg",
+        "check.svg",
+        "delivery.svg",
+        "escrow.svg",
+        "location.svg",
+        "naira.svg",
+        "offline.svg",
+        "pos.svg",
+        "receipt.svg",
+        "request.svg",
+        "share.svg",
+        "shop.svg",
+        "stock.svg"
+      ],
+      "tile": "xs"
+    },
+    "Logo concepts": {
+      "files": {
+        "concept-1-ask-tag.svg": {
+          "blob": "de702a8e4cb9a5829106b2fd9446253b",
+          "name": "concept-1-ask-tag.svg",
+          "size": 347,
+          "type": "image/svg+xml"
+        },
+        "concept-2-incoming-bid.svg": {
+          "blob": "26c81e404fca9d83a3dc1d3638721052",
+          "name": "concept-2-incoming-bid.svg",
+          "size": 346,
+          "type": "image/svg+xml"
+        },
+        "concept-3-market-stall.svg": {
+          "blob": "b46a9b83901828a7cd0b24d437b0dfe0",
+          "name": "concept-3-market-stall.svg",
+          "size": 365,
+          "type": "image/svg+xml"
+        }
+      },
+      "name": "Logo concepts",
+      "order": [
+        "concept-1-ask-tag.svg",
+        "concept-2-incoming-bid.svg",
+        "concept-3-market-stall.svg"
+      ],
+      "tile": "m"
+    },
+    "Logos": {
+      "files": {
+        "bidazk-avatar-ink.svg": {
+          "blob": "35d36fee067ad9baa0b5d409524c287e",
+          "name": "bidazk-avatar-ink.svg",
+          "size": 418,
+          "type": "image/svg+xml"
+        },
+        "bidazk-avatar-whatsapp.svg": {
+          "blob": "018e1c71ff9e42ea087dd2dc00578317",
+          "name": "bidazk-avatar-whatsapp.svg",
+          "size": 418,
+          "type": "image/svg+xml"
+        },
+        "bidazk-favicon.svg": {
+          "blob": "aa09d230f49e251186801d9e5548a019",
+          "name": "bidazk-favicon.svg",
+          "size": 364,
+          "type": "image/svg+xml"
+        },
+        "bidazk-horizontal-black.svg": {
+          "blob": "6371099da9b3d910defd8ddcc29827a9",
+          "name": "bidazk-horizontal-black.svg",
+          "size": 6376,
+          "type": "image/svg+xml"
+        },
+        "bidazk-horizontal-full-colour.svg": {
+          "blob": "e1df41d6f47d4520201be40bd8921301",
+          "name": "bidazk-horizontal-full-colour.svg",
+          "size": 6376,
+          "type": "image/svg+xml"
+        },
+        "bidazk-horizontal-green.svg": {
+          "blob": "1e32232fe1bb6dad593450152713d2c4",
+          "name": "bidazk-horizontal-green.svg",
+          "size": 6376,
+          "type": "image/svg+xml"
+        },
+        "bidazk-horizontal-reversed-on-green.svg": {
+          "blob": "cff3001ad82b4295ef5650b81b0dee55",
+          "name": "bidazk-horizontal-reversed-on-green.svg",
+          "size": 6463,
+          "type": "image/svg+xml"
+        },
+        "bidazk-horizontal-reversed-on-ink.svg": {
+          "blob": "0c6aa4c005f003bf96f5fa90fc77a769",
+          "name": "bidazk-horizontal-reversed-on-ink.svg",
+          "size": 6463,
+          "type": "image/svg+xml"
+        },
+        "bidazk-horizontal-white.svg": {
+          "blob": "17018f70d9136921d26b3c91a4cfd9a8",
+          "name": "bidazk-horizontal-white.svg",
+          "size": 6376,
+          "type": "image/svg+xml"
+        },
+        "bidazk-mark-black.svg": {
+          "blob": "7510f09d469594837add3b6a5fb330e7",
+          "name": "bidazk-mark-black.svg",
+          "size": 323,
+          "type": "image/svg+xml"
+        },
+        "bidazk-mark-full-colour.svg": {
+          "blob": "707528e6c54bfc8876f84c3700bbf526",
+          "name": "bidazk-mark-full-colour.svg",
+          "size": 323,
+          "type": "image/svg+xml"
+        },
+        "bidazk-mark-green.svg": {
+          "blob": "5783e76f0e9dd380d8683c702bccddaa",
+          "name": "bidazk-mark-green.svg",
+          "size": 323,
+          "type": "image/svg+xml"
+        },
+        "bidazk-mark-reversed-on-green.svg": {
+          "blob": "4ad17d5d2654d99347f838fb9e7bace3",
+          "name": "bidazk-mark-reversed-on-green.svg",
+          "size": 390,
+          "type": "image/svg+xml"
+        },
+        "bidazk-mark-reversed-on-ink.svg": {
+          "blob": "c9766780ab49f2d7723211c85261e008",
+          "name": "bidazk-mark-reversed-on-ink.svg",
+          "size": 390,
+          "type": "image/svg+xml"
+        },
+        "bidazk-mark-white.svg": {
+          "blob": "5a9c9869249c5bd809735cf71a90b354",
+          "name": "bidazk-mark-white.svg",
+          "size": 323,
+          "type": "image/svg+xml"
+        },
+        "bidazk-stacked-black.svg": {
+          "blob": "313bc453000ef96036fbdeb800c0c9c8",
+          "name": "bidazk-stacked-black.svg",
+          "size": 6383,
+          "type": "image/svg+xml"
+        },
+        "bidazk-stacked-full-colour.svg": {
+          "blob": "e2b990e76fcb441ec706e9c1cca3e685",
+          "name": "bidazk-stacked-full-colour.svg",
+          "size": 6383,
+          "type": "image/svg+xml"
+        },
+        "bidazk-stacked-green.svg": {
+          "blob": "96e4a65523ab37ef110746991394291b",
+          "name": "bidazk-stacked-green.svg",
+          "size": 6383,
+          "type": "image/svg+xml"
+        },
+        "bidazk-stacked-reversed-on-green.svg": {
+          "blob": "1c79e9fbe4af4024540eea380c9e46e3",
+          "name": "bidazk-stacked-reversed-on-green.svg",
+          "size": 6469,
+          "type": "image/svg+xml"
+        },
+        "bidazk-stacked-reversed-on-ink.svg": {
+          "blob": "3076f46ff67689ad0dc35b8c1915826e",
+          "name": "bidazk-stacked-reversed-on-ink.svg",
+          "size": 6469,
+          "type": "image/svg+xml"
+        },
+        "bidazk-stacked-white.svg": {
+          "blob": "440b481f87f1f62d0abef06f7a4b4e5e",
+          "name": "bidazk-stacked-white.svg",
+          "size": 6383,
+          "type": "image/svg+xml"
+        },
+        "bidazk-wordmark-black.svg": {
+          "blob": "ad5a34a4d6ba7f9dbacbf154ad3c259a",
+          "name": "bidazk-wordmark-black.svg",
+          "size": 6131,
+          "type": "image/svg+xml"
+        },
+        "bidazk-wordmark-full-colour.svg": {
+          "blob": "07e5bdb6bee8a008c4e5b382bb653a58",
+          "name": "bidazk-wordmark-full-colour.svg",
+          "size": 6131,
+          "type": "image/svg+xml"
+        },
+        "bidazk-wordmark-green.svg": {
+          "blob": "55cfb00730de5f1a5c5cad2fb1e04d5a",
+          "name": "bidazk-wordmark-green.svg",
+          "size": 6131,
+          "type": "image/svg+xml"
+        },
+        "bidazk-wordmark-white.svg": {
+          "blob": "8f1652e291dec23cd41d95effaa889b8",
+          "name": "bidazk-wordmark-white.svg",
+          "size": 6131,
+          "type": "image/svg+xml"
+        }
+      },
+      "name": "Logos",
+      "order": [
+        "bidazk-horizontal-full-colour.svg",
+        "bidazk-stacked-full-colour.svg",
+        "bidazk-mark-full-colour.svg",
+        "bidazk-wordmark-full-colour.svg",
+        "bidazk-favicon.svg",
+        "bidazk-avatar-whatsapp.svg",
+        "bidazk-avatar-ink.svg",
+        "bidazk-horizontal-green.svg",
+        "bidazk-stacked-green.svg",
+        "bidazk-mark-green.svg",
+        "bidazk-wordmark-green.svg",
+        "bidazk-horizontal-black.svg",
+        "bidazk-stacked-black.svg",
+        "bidazk-mark-black.svg",
+        "bidazk-wordmark-black.svg",
+        "bidazk-horizontal-white.svg",
+        "bidazk-stacked-white.svg",
+        "bidazk-mark-white.svg",
+        "bidazk-wordmark-white.svg",
+        "bidazk-horizontal-reversed-on-green.svg",
+        "bidazk-stacked-reversed-on-green.svg",
+        "bidazk-mark-reversed-on-green.svg",
+        "bidazk-horizontal-reversed-on-ink.svg",
+        "bidazk-stacked-reversed-on-ink.svg",
+        "bidazk-mark-reversed-on-ink.svg"
+      ],
+      "tile": "l"
+    }
+  },
+  "blobs": {},
+  "createdOnFiles": {
+    "at": "2026-11-27T12:50:26Z",
+    "v": 1
+  },
+  "docs": {
+    "readme": "project/README.md",
+    "sections": []
+  },
+  "groups": [
+    "Logos",
+    "Logo concepts",
+    "Icons",
+    "Brand sheet",
+    "Code"
+  ],
+  "lastChange": {
+    "at": "2026-11-27T12:50:26Z",
+    "by": "Claude",
+    "note": "Created the Bidazk brand and design system v1",
+    "via": "Claude"
+  },
+  "layout": "files",
+  "libraries": [],
+  "namespace": "Bidazk",
+  "sections": {},
+  "title": "Bidazk"
+}

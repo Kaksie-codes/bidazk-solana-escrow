@@ -34,17 +34,17 @@
 
   /* Green: primary brand and every action.
      500, 600 and 950 are Upwork's own values. */
-  --green-50:  #f0fbe9;
-  --green-100: #dcf5cc;
-  --green-200: #bbeb9d;
-  --green-300: #8ddc63;
-  --green-400: #52c521;
-  --green-500: #14a800;
-  --green-600: #0f8a00;
-  --green-700: #0e7d00; /* the brand green: buttons, links, brand block */
-  --green-800: #0a6000;
-  --green-900: #0a4a02;
-  --green-950: #001e00;
+  --green-50: #eaf6ef;
+  --green-100: #d5f5de;
+  --green-200: #afe9c2;
+  --green-300: #7ad59c;
+  --green-400: #32b36e;
+  --green-500: #00844a;
+  --green-600: #00844a;
+  --green-700: #00844a; /* Bidazk Green (system green-500): buttons, brand blocks, logo */
+  --green-800: #046f3e; /* Deep Green (system green-600): hover, text-safe green */
+  --green-900: #005830;
+  --green-950: #012e17;
 
   /* Petrol: SUCCESS and positive completed states, never the primary.
      74 degrees of hue from the brand green, so the two can never be
@@ -109,30 +109,35 @@
 
   /* ── 2. Semantic tokens ────────────────────────────────────────────── */
 
+  /* Bidazk design system v1 (docs/brand/design-system). The old setting
+     names are kept so pages need no edits: --green-700 is now Bidazk Green
+     #00844A (the system's green-500) and --green-800 is Deep Green #046F3E
+     (green-600, the text-safe green). */
+
   /* Surfaces. White page, like most Nigerian commerce and fintech sites, so
      the green accents stay crisp. Neutral greys (barely any green) mark
      alternating section bands and sunken fills; cards on a band are white. */
   --bg-canvas:  #ffffff;
   --bg-surface: #ffffff;
-  --bg-band:    #f6f7f6;
-  --bg-accent-band: #f5a400; /* amber: one band only */
-  --bg-raised:  #f4f6f4;
-  --bg-sunken:  #eceeec;
+  --bg-band: #f8f8f8;
+  --bg-accent-band: #ffb60a; /* Market Amber: one band per page, ink text only */
+  --bg-raised: #f8f8f8;
+  --bg-sunken: #f2f2f2;
 
   /* Borders */
-  --border-subtle:  var(--sage-200);
-  --border-default: var(--sage-300);
-  --border-strong:  var(--sage-400);
+  --border-subtle: #f2f2f2;
+  --border-default: #e4e4e4;
+  --border-strong: #cfcfcf;
 
   /* Text. Primary is the green-black, not a neutral black. */
-  --text-primary:     #141714;
-  --text-secondary:   var(--sage-700);
-  --text-tertiary:    var(--sage-800);
-  --text-placeholder: var(--sage-500);
+  --text-primary: #202021;
+  --text-secondary: #454545;
+  --text-tertiary: #5c5c5c;
+  --text-placeholder: #8a8a8a;
   --text-inverse:     var(--sage-50);
 
   /* Money: highest contrast in the system. 16.8:1 on the canvas. */
-  --text-money: #141714;
+  --text-money: #202021;
 
   /* Primary action.
      CONTRAST BUDGET, checked against white labels:
@@ -150,9 +155,9 @@
   /* Brand marks. 500 is the vivid Upwork green, reserved for decorative
      marks and display-size text where 3:1 is sufficient. 600 is the
      text-safe version for anything smaller. */
-  --brand:        var(--green-500);
-  --brand-strong: var(--green-600);
-  --focus-ring:   var(--green-600);
+  --brand: var(--green-700);
+  --brand-strong: var(--green-800);
+  --focus-ring: var(--green-800);
 
   /* Full-bleed brand block. 5.3:1 with white text. */
   --bg-brand-block: var(--green-700);
@@ -169,8 +174,8 @@
 
   /* States. Success is Petrol, NOT green, so a completed state can never
      be confused with a button. Always paired with an icon and a label. */
-  --success-fill: var(--petrol-50);
-  --success-text: var(--petrol-700);
+  --success-fill: var(--green-50);
+  --success-text: var(--green-800);
   --danger-fill:  var(--danger-50);
   --danger-text:  var(--danger-600);
   --warning-fill: var(--warning-50);
@@ -205,7 +210,7 @@
 
   /* Mode chrome: modes are distinguished by surface treatment, not hue */
   --chrome-buyer-bg:    var(--sage-0);
-  --chrome-buyer-text:  #141714;
+  --chrome-buyer-text: #202021;
   --chrome-seller-bg:   var(--bg-inverse);
   --chrome-seller-text: var(--sage-50);
 
@@ -213,10 +218,10 @@
      Blush and sand are Upwork's own panel washes. These sit far lighter
      than any semantic fill and never carry semantic text colors, so a
      tinted panel can never be misread as a state. */
-  --tint-green: #eef7ea;
-  --tint-sky:   #eef4fa;
-  --tint-blush: #fef6f5;
-  --tint-sand:  #fefae2;
+  --tint-green: #eaf6ef; /* mint */
+  --tint-sky: #f0f7ff; /* sky */
+  --tint-blush: #fbeaee; /* rose: store link and social */
+  --tint-sand: #fff8e7; /* cream: restock and alerts */
 
   /* Inverse ground. Upwork's green-black, which is what keeps the dark
      sections from reading as a default near-black.
@@ -225,18 +230,18 @@
      green card on a green ground reads as one flat mass and leaves the
      CTA nothing to pop against. Bumpa gets this right: near-black ground,
      neutral card, vivid green button. */
-  --bg-inverse:            #1c1f1d;
-  --bg-inverse-raised:     #272b28;
-  --text-on-inverse:       var(--sage-50);
-  --text-on-inverse-soft:  var(--sage-400);
+  --bg-inverse: #202021; /* ink */
+  --bg-inverse-raised: #292929;
+  --text-on-inverse: #ffffff;
+  --text-on-inverse-soft: #cfcfcf;
   --accent-on-inverse:     var(--green-300);
-  --border-on-inverse:     #3a3f3b;
+  --border-on-inverse: #3a3a3a;
 
   /* Actions on a dark ground. The button gets BRIGHTER, not darker, and
      carries the green-black as its label. 5.6:1, so it passes where a
      white label on the same green would fail at 3.2:1. */
-  --action-on-inverse:      var(--green-500);
-  --action-on-inverse-text: var(--green-950);
+  --action-on-inverse: var(--green-400); /* 6.05:1 with ink text */
+  --action-on-inverse-text: #202021;
 
   /* Elevation, tinted green so shadows sit with the neutral ramp. */
   --shadow-sm: 0 1px 2px rgba(0, 30, 0, 0.07);

@@ -571,7 +571,7 @@ export default function EscrowDemo() {
               </div>
 
               <ol className={styles.explain}>
-                <li>Your ₦{item.naira.toLocaleString("en-NG")} ({item.price.toLocaleString("en-NG")} {TOKEN_SYMBOL}) goes into the escrow program's vault on Solana, not to the shop.</li>
+                <li>Your ₦{item.naira.toLocaleString("en-NG")} ({item.price.toLocaleString("en-NG")} {TOKEN_SYMBOL}) goes into the escrow program&apos;s vault on Solana, not to the shop.</li>
                 <li>The shop has {formatClock(TIMERS[timers].delivery)} to deliver, or you can take a full refund.</li>
                 <li>Once delivered you have {formatClock(TIMERS[timers].inspection)} to confirm or dispute. Silence pays the shop.</li>
               </ol>

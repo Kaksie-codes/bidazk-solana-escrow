@@ -1,0 +1,140 @@
+/* Bidazk design tokens v1. Paste into app/globals.css (Next.js). */
+:root {
+  /* Brand scales */
+  --color-green-50: #EAF6EF;
+  --color-green-100: #D5F5DE;
+  --color-green-200: #AFE9C2;
+  --color-green-300: #7AD59C;
+  --color-green-400: #32B36E;
+  --color-green-500: #00844A;
+  --color-green-600: #046F3E;
+  --color-green-700: #005830;
+  --color-green-800: #014323;
+  --color-green-900: #012E17;
+  --color-amber-50: #FFF8E7;
+  --color-amber-100: #FEF1DB;
+  --color-amber-200: #FFE4BA;
+  --color-amber-300: #FFD38E;
+  --color-amber-400: #FFC45E;
+  --color-amber-500: #FFB60A;
+  --color-amber-600: #E69515;
+  --color-amber-700: #B77610;
+  --color-amber-800: #895709;
+  --color-amber-900: #633F0C;
+  --color-neutral-0: #FFFFFF;
+  --color-neutral-50: #F8F8F8;
+  --color-neutral-100: #F2F2F2;
+  --color-neutral-200: #E4E4E4;
+  --color-neutral-300: #CFCFCF;
+  --color-neutral-400: #8A8A8A;
+  --color-neutral-500: #737373;
+  --color-neutral-600: #5C5C5C;
+  --color-neutral-700: #454545;
+  --color-neutral-800: #292929;
+  --color-neutral-900: #202021;
+  --color-tint-mint: #EAF6EF;
+  --color-tint-cream: #FFF8E7;
+  --color-tint-sky: #F0F7FF;
+  --color-tint-rose: #FBEAEE;
+  --color-tint-blush: #FCEAE9;
+  --color-agent: #6D3BEB;
+  --color-agent-subtle: #EFEAFD;
+  --color-danger: #B91C1C;
+  --color-danger-subtle: #FEF2F1;
+  --color-legacy-green: #009444;
+
+  /* Named brand colours */
+  --color-ink: var(--color-neutral-900);
+  --color-charcoal: var(--color-neutral-800);
+  --color-slate: var(--color-neutral-700);
+  --color-white: var(--color-neutral-0);
+
+  /* Semantic tokens: use these in components */
+  --color-bg-canvas: var(--color-neutral-0);
+  --color-bg-band: var(--color-neutral-50);
+  --color-bg-sunken: var(--color-neutral-100);
+  --color-bg-dark: var(--color-neutral-900);
+  --color-surface: var(--color-neutral-0);
+  --color-text-primary: var(--color-neutral-800);
+  --color-text-strong: var(--color-neutral-900);
+  --color-text-secondary: var(--color-neutral-700);
+  --color-text-muted: var(--color-neutral-600);
+  --color-text-on-green: var(--color-neutral-0);
+  --color-text-on-dark: var(--color-neutral-0);
+  --color-text-on-dark-muted: var(--color-neutral-300);
+  --color-text-on-accent: var(--color-neutral-900);
+  --color-text-link: var(--color-green-600);
+  --color-border: var(--color-neutral-100);
+  --color-border-strong: var(--color-neutral-200);
+  --color-border-control: var(--color-neutral-400);
+  --color-action-primary: var(--color-green-500);
+  --color-action-primary-hover: var(--color-green-600);
+  --color-action-primary-pressed: var(--color-green-700);
+  --color-accent: var(--color-amber-500);
+  --color-accent-hover: var(--color-amber-600);
+  --color-accent-subtle: var(--color-amber-50);
+  --color-success: var(--color-green-600);
+  --color-success-subtle: var(--color-green-50);
+  --color-warning: var(--color-amber-800);
+  --color-warning-subtle: var(--color-amber-50);
+  --color-live: var(--color-green-500);
+  --color-focus-ring: var(--color-green-600);
+
+  /* Type */
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, Menlo, Consolas, monospace;
+  --text-display: 56px; --leading-display: 60px; --weight-display: 700; --tracking-display: -0.02em;
+  --text-h1: 40px; --leading-h1: 44px; --weight-h1: 700; --tracking-h1: -0.015em;
+  --text-h2: 32px; --leading-h2: 38px; --weight-h2: 600; --tracking-h2: -0.01em;
+  --text-h3: 22px; --leading-h3: 28px; --weight-h3: 600; --tracking-h3: -0.005em;
+  --text-body-lg: 18px; --leading-body-lg: 28px; --weight-body-lg: 400;
+  --text-body: 16px; --leading-body: 24px; --weight-body: 400;
+  --text-label: 15px; --leading-label: 20px; --weight-label: 600;
+  --text-small: 14px; --leading-small: 20px; --weight-small: 400;
+  --text-price-lg: 28px; --leading-price-lg: 32px; --weight-price-lg: 600; --tracking-price-lg: -0.01em;
+  --text-price: 18px; --leading-price: 24px; --weight-price: 500;
+  --text-mono-label: 12px; --leading-mono-label: 16px; --weight-mono-label: 500; --tracking-mono-label: 0.06em;
+
+  /* Space, radius, shadow */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+  --shadow-card: 0 1px 2px rgba(32,32,33,0.06), 0 4px 12px rgba(32,32,33,0.06);
+  --shadow-pop: 0 8px 24px rgba(32,32,33,0.18);
+}
+
+@media (max-width: 639px) {
+  :root { --text-display: 40px; --leading-display: 44px; --text-h1: 32px; --leading-h1: 36px; --text-h2: 26px; --leading-h2: 32px; }
+}
+
+/* Type helpers */
+.t-display, .t-h1, .t-h2 { font-family: var(--font-display); color: var(--color-text-strong); font-optical-sizing: auto; }
+.t-display { font-size: var(--text-display); line-height: var(--leading-display); font-weight: 700; letter-spacing: var(--tracking-display); }
+.t-h1 { font-size: var(--text-h1); line-height: var(--leading-h1); font-weight: 700; letter-spacing: var(--tracking-h1); }
+.t-h2 { font-size: var(--text-h2); line-height: var(--leading-h2); font-weight: 600; letter-spacing: var(--tracking-h2); }
+.t-h3 { font: 600 var(--text-h3)/var(--leading-h3) var(--font-sans); letter-spacing: var(--tracking-h3); color: var(--color-text-primary); }
+.t-body-lg { font: 400 var(--text-body-lg)/var(--leading-body-lg) var(--font-sans); }
+.t-body { font: 400 var(--text-body)/var(--leading-body) var(--font-sans); }
+.t-small { font: 400 var(--text-small)/var(--leading-small) var(--font-sans); }
+.t-label { font: 600 var(--text-label)/var(--leading-label) var(--font-sans); }
+.t-mono-label { font: 500 var(--text-mono-label)/var(--leading-mono-label) var(--font-mono); letter-spacing: var(--tracking-mono-label); text-transform: uppercase; }
+.t-price, .t-price-lg { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--color-text-strong); white-space: nowrap; }
+.t-price { font-size: var(--text-price); line-height: var(--leading-price); font-weight: 500; }
+.t-price-lg { font-size: var(--text-price-lg); line-height: var(--leading-price-lg); font-weight: 600; letter-spacing: var(--tracking-price-lg); }
+
+body { background: var(--color-bg-canvas); color: var(--color-text-secondary); font: 400 var(--text-body)/var(--leading-body) var(--font-sans); }
+a { color: var(--color-text-link); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }

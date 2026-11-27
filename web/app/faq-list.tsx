@@ -43,7 +43,7 @@ const FAQS: { topic: Topic; q: string; a: string }[] = [
   {
     topic: "shops",
     q: "What does it cost a shop?",
-    a: "Nothing. The stock list, the till, receipts and your own store link are free, with no monthly fee and no card. The marketplace is what you get on top.",
+    a: "Nothing. The stock list, the POS, receipts and your own store link are free, with no monthly fee and no card. The marketplace is what you get on top.",
   },
   {
     topic: "shops",

@@ -5,7 +5,6 @@ import MarketScene from "./market-scene";
 import HeroTabs from "./hero-tabs";
 import Faq from "./faq-list";
 import RequestScene from "./request-scene";
-import LiveStats from "./live-stats";
 import { CATALOG } from "./demo/catalog";
 import {
   Intro,
@@ -16,9 +15,8 @@ import {
   SlideInRow,
 } from "./motion";
 
-/* Copy describes the full product. Anything that looks live is live: the
-   figures strip reads the devnet program, and every board card opens that
-   item in the working escrow demo. Testimonials are illustrative and must be
+/* Copy describes the full product. Anything that looks live is live: every
+   board card opens that item in the working escrow demo. Testimonials are illustrative and must be
    replaced with real, permissioned quotes before launch. */
 
 const bids = [
@@ -210,8 +208,6 @@ export default function Home() {
             </span>
           </Reveal>
         </div>
-
-        <LiveStats />
 
         {/* Tinted feature panels */}
         <section className={`${styles.inner} ${styles.section}`}>

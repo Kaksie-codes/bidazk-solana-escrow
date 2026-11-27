@@ -111,8 +111,9 @@ and `@solana/spl-token` as dependencies.
   fees. The devnet faucet rate-limits by IP, which breaks a demo in a room
   where everyone shares one Wi-Fi network. The bank's key lives only in the
   server environment.
-- **Live figures**: the home page reads the program on every visit and shows
-  deals created, money held in escrow now, and deals settled.
+- **Live figures** ([`web/app/live-stats.tsx`](web/app/live-stats.tsx)): reads
+  the program for deals created, money held in escrow now, and deals settled.
+  Built, but not on the landing page for now.
 
 ## Repository layout
 
@@ -165,8 +166,8 @@ As the rules require, here is exactly what existed before 27 November 2026.
 - Demo Naira (dNGN) on devnet, and the demo bank route that funds visitors.
 - The Solana adapter (`web/lib/escrow/solana.ts`) and the Solana wallet
   handling, replacing the Stellar ones.
-- The live on-chain figures on the home page and the example requests wired
-  into the demo.
+- The live on-chain figures component and the example requests wired into
+  the demo.
 - All Solana content on the site: the how-it-works, pitch and demo pages, and
   the brands and importers section.
 - Devnet deployment, this README, and the demo video.

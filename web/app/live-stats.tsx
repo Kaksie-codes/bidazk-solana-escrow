@@ -1,5 +1,8 @@
 "use client";
 
+/* Not on the landing page for now; kept for a later page (e.g. the demo or
+   a stats page). */
+
 /* Real numbers, read from the escrow program on Solana devnet when the page
    loads and every 15 seconds after. Nothing here is made up: if the chain
    cannot be reached, the strip says so instead of showing a figure. */

@@ -1,0 +1,39 @@
+[package]
+name = "bidazk_escrow"
+version = "0.1.0"
+description = "Bidazk escrow: buyer funds are locked until delivery, with deadlines and a two-party referee"
+edition.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "bidazk_escrow"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
+anchor-debug = []
+custom-heap = []
+custom-panic = []
+
+[dependencies]
+anchor-lang = "1.2.2"
+anchor-spl = "1.2.2"
+
+[dev-dependencies]
+litesvm = "0.15.0"
+solana-message = "4"
+solana-transaction = "4"
+solana-signer = "3"
+solana-keypair = "3"
+# Same major versions LiteSVM 0.15 uses, so the types line up.
+solana-account = "4"
+solana-clock = "3"
+solana-transaction-error = "3"
+solana-instruction-error = "2"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

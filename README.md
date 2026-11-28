@@ -11,11 +11,11 @@ Submission for the **Dev3Pack Global Hackathon**, 27 – 29 November 2026.
 
 | | |
 |---|---|
-| Live demo (two phones, real devnet transactions) | _Vercel link added at deploy_ |
+| Live demo (two phones, real devnet transactions) | **[bidazk-solana.vercel.app/demo](https://bidazk-solana.vercel.app/demo)** · site: [bidazk-solana.vercel.app](https://bidazk-solana.vercel.app) |
 | Demo video (under 3 minutes) | _added at submission_ |
 | Escrow program on devnet | [`BjJzLDgxscRjh77V11NXFHspBt1HDgRY9nygrCoXqmsJ`](https://explorer.solana.com/address/BjJzLDgxscRjh77V11NXFHspBt1HDgRY9nygrCoXqmsJ?cluster=devnet) |
 | Escrow vault (every open deal's money) | [`DDJNnd…kWyct`](https://explorer.solana.com/address/DDJNndkH8dUrACi5q3w7iJMpEF2GzaRe2vQrLBjkWyct?cluster=devnet) |
-| Demo Naira (dNGN) token | [`DMk1YJ…m8UGd`](https://explorer.solana.com/address/DMk1YJzjqnJeo7Sppg3tSMqdMeWihYUGwJPVjcYm8UGd?cluster=devnet) |
+| Demo Dollars (dUSD) token | [`DMk1YJ…m8UGd`](https://explorer.solana.com/address/DMk1YJzjqnJeo7Sppg3tSMqdMeWihYUGwJPVjcYm8UGd?cluster=devnet) |
 
 ## The problem
 
@@ -29,8 +29,8 @@ account.
 ## Try it in two minutes
 
 1. Open the live demo and tap **Create test wallets**. A demo bank gives your
-   browser a Solana wallet holding ₦10,000,000 in Demo Naira, plus a little
-   devnet SOL for fees. No extension, no sign-up.
+   browser a Solana wallet holding $10,000 in Demo Dollars (dUSD), plus a
+   little devnet SOL for fees. No extension, no sign-up.
 2. Search for something ("iphone"), accept a bid, and pay into escrow.
 3. Every step has a **View on ledger** link to the real transaction on
    Solana Explorer. Watch the vault's balance go up when you pay and down when
@@ -80,7 +80,7 @@ was designed for Solana from scratch:
 | One account per deal | PDA at `["deal", id]`, created and paid for by the buyer |
 | Program settings | `Config` PDA at `["config"]`: referee, settlement mint, deal counter. Set once by `initialize`, so nobody can later point the program at another token |
 | Where the money sits | A token account PDA at `["vault"]` whose authority is the config PDA. Only the program can sign for it |
-| Settlement currency | An SPL token. The demo uses **Demo Naira (dNGN)**, which we minted on devnet, with 0 decimals so 1 dNGN = ₦1 and prices need no conversion |
+| Settlement currency | An SPL token. The demo uses **Demo Dollars (dUSD)**, which we minted on devnet, with 0 decimals so 1 dUSD = $1 and prices need no conversion. On mainnet the same program holds USDC. The token launched as Demo Naira (dNGN), and Solana Explorer still shows that name in its on-chain metadata; the mint and program are unchanged |
 | Deadlines | The `Clock` sysvar's `unix_timestamp` |
 | Access control | Anchor `has_one` checks against the stored buyer, shop and referee, plus `token::authority` checks on every payout account |
 | Events | `DealCreated` and `StatusChanged` on every transition |
@@ -107,7 +107,7 @@ by building instructions straight from the IDL, with only `@solana/web3.js`
 and `@solana/spl-token` as dependencies.
 
 - **Demo bank** ([`web/app/api/fund/route.ts`](web/app/api/fund/route.ts)): a
-  server route that mints dNGN to a visitor and sends a little devnet SOL for
+  server route that mints dUSD to a visitor and sends a little devnet SOL for
   fees. The devnet faucet rate-limits by IP, which breaks a demo in a room
   where everyone shares one Wi-Fi network. The bank's key lives only in the
   server environment.
@@ -138,7 +138,10 @@ cargo test                     # 36 tests, about 15 seconds after the first buil
 # Web app, against the live devnet program
 cd web
 pnpm install
-echo "BANK_SECRET=<base64 of a 64-byte keypair that is the dNGN mint authority>" > .env.local
+echo "BANK_SECRET=<base64 of a 64-byte keypair that is the dUSD mint authority>" > .env.local
+# Optional, recommended: a private devnet RPC (e.g. Helius) instead of the
+# rate-limited public one
+echo "NEXT_PUBLIC_RPC_URL=https://devnet.helius-rpc.com/?api-key=<key>" >> .env.local
 pnpm dev
 ```
 
@@ -163,14 +166,21 @@ As the rules require, here is exactly what existed before 27 November 2026.
 
 - The Solana escrow program in Anchor: account model, PDAs, vault, token
   transfers, events, and all 36 LiteSVM tests.
-- Demo Naira (dNGN) on devnet, and the demo bank route that funds visitors.
+- Demo Dollars (dUSD, launched as Demo Naira) on devnet, and the demo bank
+  route that funds visitors.
 - The Solana adapter (`web/lib/escrow/solana.ts`) and the Solana wallet
   handling, replacing the Stellar ones.
 - The live on-chain figures component and the example requests wired into
   the demo.
 - All Solana content on the site: the how-it-works, pitch and demo pages, and
   the brands and importers section.
-- Devnet deployment, this README, and the demo video.
+- Reliability for a live room: transactions confirmed by polling their
+  status (so a rate-limited RPC never reports a false failure or retries a
+  purchase twice), batched and backed-off ledger reads, and demo bank limits
+  sized for many phones on one Wi-Fi.
+- The site's design pass: brand fonts and labels, the agent and brands
+  sections, product scenes and the roadmap content.
+- Devnet deployment on Vercel, this README, and the demo video.
 
 ## Honest limits
 

@@ -7,19 +7,24 @@ import FeatureMarquee from "./feature-marquee";
 import PosScene from "./pos-scene";
 import StoreLinkScene from "./store-link-scene";
 import RestockScene from "./restock-scene";
-import Orbit from "./orbit";
+import SidePops from "./side-pops";
+import AgentSection from "./agent-section";
+import InsightsScreen from "./insights-screen";
+import AppCard from "./app-card";
+import SiteFooter from "./site-footer";
+import DemandBurst from "./demand-burst";
 import Faq from "./faq-list";
 import Logo from "./logo";
 import RequestScene from "./request-scene";
 import EscrowJourneyScene from "./escrow-journey-scene";
 import { CATALOG } from "./demo/catalog";
+import SectionLabel from "./section-label";
 import {
   Intro,
   Reveal,
   Stagger,
   StaggerItem,
   StaggerCard,
-  SlideInRow,
 } from "./motion";
 
 const ICON = {
@@ -38,38 +43,72 @@ const ICON = {
    board card opens that item in the working escrow demo. Testimonials are illustrative and must be
    replaced with real, permissioned quotes before launch. */
 
-const bids = [
-  { merchant: "Kunle Sports", initials: "KS", meta: "3.1 km · Yaba · 4.8★", price: "₦82,000", chip: styles.chipAgent, label: "Your agent", why: "Cost ₦65,000, your 20% floor respected. Two rivals at ₦84k to ₦86k, so it anchored at ₦82,000.", agent: true },
-  { merchant: "Ade Kicks", initials: "AK", meta: "5.4 km · Surulere · 4.6★", price: "₦84,500", chip: styles.chipNew, label: "New bid", why: "Deadstock, receipt included. Delivery same day.", agent: false },
-  { merchant: "Bimbo Stores", initials: "BS", meta: "8.2 km · Ikeja · 4.9★", price: "₦86,000", chip: styles.chipCounter, label: "Countered", why: "Countered your ₦80,000 offer.", agent: false },
-  { merchant: "Tunde & Sons", initials: "TS", meta: "11.7 km · Ojota · 4.4★", price: "₦91,000", chip: styles.chipOutbid, label: "Outbid", why: "", agent: false },
-];
-
 /* Illustrative demand report for the brands section. Labelled as such on the
    page: it shows the shape of the data product, not real figures. */
 const demand = [
-  { item: "Generator 3.5KVA", area: "Ajah", asked: 31, supplied: 4 },
-  { item: "Gas cylinder 12.5kg", area: "Surulere", asked: 26, supplied: 9 },
-  { item: "Rechargeable fan 18\"", area: "Ojota", asked: 22, supplied: 9 },
-  { item: "Air Force 1, size 43", area: "Yaba", asked: 17, supplied: 0 },
-  { item: "Baby cot with mattress", area: "Ikorodu", asked: 12, supplied: 5 },
+  { item: "Generator 3.5KVA", area: "Ajah", asked: 31, supplied: 4, median: "$200" },
+  { item: "Gas cylinder 12.5kg", area: "Surulere", asked: 26, supplied: 9, median: "$18" },
+  { item: "Rechargeable fan 18\"", area: "Ojota", asked: 22, supplied: 9, median: "$30" },
+  { item: "Air Force 1, size 43", area: "Yaba", asked: 17, supplied: 0, median: "$55" },
+  { item: "Baby cot with mattress", area: "Ikorodu", asked: 12, supplied: 5, median: "$77" },
 ];
-const DEMAND_MAX = 31;
+
+/* Illustrative budgets for one item, counted into nine equal buckets from $140
+   to $260. 31 in all, clustered round the $200 median. */
+const budgetBins = [1, 2, 2, 5, 10, 5, 3, 2, 1];
+const BIN_MAX = 10;
+
+/* Illustrative weekly request counts, oldest first. */
+const trends = [
+  { item: "Solar panel 200W", city: "Abuja", weeks: [9, 11, 14, 18, 26, 34], change: 31 },
+  { item: "Inverter battery", city: "Port Harcourt", weeks: [12, 13, 15, 16, 20, 24], change: 20 },
+  { item: "Chest freezer", city: "Ibadan", weeks: [7, 8, 8, 10, 11, 14], change: 27 },
+];
+const TREND_MAX = Math.max(...trends.flatMap((t) => t.weeks));
 
 const brandValues = [
   {
-    title: "Unmet demand, by street",
+    title: "Unmet demand, by area",
+    icon: "M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7zm0 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z",
     body: "What people asked for and could not find, mapped to the area they asked from. The gap sales reports never show.",
   },
   {
     title: "The price people will really pay",
+    icon: "M3 12 12 3h8v8l-9 9-8-8zm13-6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",
     body: "Budgets come from real requests and winning bids, not surveys. Know where your product sits before you ship it.",
   },
   {
     title: "Stock gaps before your rivals see them",
+    icon: "M12 2 3 6.5v11L12 22l9-4.5v-11L12 2zm0 2.2 6.4 3.2L12 10.6 5.6 7.4 12 4.2z",
     body: "Weekly signals on what is running short and where, so importers order the right thing for the right city.",
   },
 ];
+
+/* Audience labels that open each group. The chip carries the audience's
+   icon on the same tint its panels use; the words stay in sentence case. */
+const GROUP = {
+  buyers: { tint: styles.tintGreen, viewBox: "0 0 24 24", d: ICON.bag },
+  shops: {
+    tint: styles.tintSky,
+    viewBox: "0 0 64 64",
+    d: "M10 6H54Q58 6 58 10V20A6.5 6.5 0 0 1 45 20A6.5 6.5 0 0 1 32 20A6.5 6.5 0 0 1 19 20A6.5 6.5 0 0 1 6 20V10Q6 6 10 6ZM9 30H14V58H9ZM50 30H55V58H50ZM14 44H50V50H14Z",
+  },
+  brands: { tint: styles.tintSand, viewBox: "0 0 24 24", d: ICON.chart },
+};
+
+function GroupLabel({ who, children }: { who: keyof typeof GROUP; children: string }) {
+  const g = GROUP[who];
+  return (
+    <span className={styles.groupTag}>
+      <span className={`${styles.groupIcon} ${g.tint}`} aria-hidden="true">
+        <svg viewBox={g.viewBox}>
+          <path d={g.d} fill="currentColor" fillRule="evenodd" />
+        </svg>
+      </span>
+      {children}
+    </span>
+  );
+}
 
 /* Illustrated avatars, not photographs. These quotes are placeholders, and
    putting a real person's face on words they never said is not something to
@@ -108,7 +147,7 @@ const quotes = [
     name: "Tchetty Gadgets",
     store: "tchetty-gadgets.bidazk.com",
     meta: "Electronics · Ojota",
-    text: "It bid ₦82,000 at midnight while my shop was locked, and in the morning it told me exactly why. I would have slept through that sale.",
+    text: "It bid $53 at midnight while my shop was locked, and in the morning it told me exactly why. I would have slept through that sale.",
     face: { skin: "#8d5524", hair: "#2b1a10", cloth: "#00844a", bg: "#eaf6ef" },
   },
   {
@@ -174,7 +213,7 @@ export default function Home() {
             </Link>
             <div className={styles.navLinks}>
               <a className={styles.navLink} href="#buyers">For buyers</a>
-              <a className={styles.navLink} href="#shops">For shops</a>
+              <Link className={styles.navLink} href="/shops">For shops</Link>
               <a className={styles.navLink} href="#brands">For brands</a>
               <Link className={styles.navLink} href="/pitch">Pitch</Link>
               <Link className={styles.navLink} href="/how-it-works">How escrow works</Link>
@@ -211,7 +250,7 @@ export default function Home() {
         {/* ================================================ FOR BUYERS */}
         <section className={`${styles.inner} ${styles.section}`} id="buyers">
           <Reveal className={styles.groupHead}>
-            <span className={`${styles.groupTag} ${styles.groupBuyers}`}>For buyers</span>
+            <GroupLabel who="buyers">For buyers</GroupLabel>
             <h2 className={styles.h2}>
               Ask once. <em>Pay safely.</em>
             </h2>
@@ -232,14 +271,16 @@ export default function Home() {
                 </p>
                 <a className={styles.panelLink} href="#board">Browse example requests →</a>
               </div>
-              <RequestScene />
+              <div className={styles.panelVisual}>
+                <div className={styles.device}>
+                  <RequestScene />
+                </div>
+              </div>
             </StaggerItem>
 
             <StaggerItem className={`${styles.panel} ${styles.panelWide} ${styles.tintSand}`}>
               <div>
-                <span className={styles.liveBadge}>
-                  <span className={styles.liveBadgeDot} /> Live on Solana devnet
-                </span>
+                <SectionLabel icon="live" block>Live on Solana devnet</SectionLabel>
                 <h3 className={styles.h3}>Your money waits in escrow</h3>
                 <p className={styles.body}>
                   When you accept a bid, you pay into escrow, not to the shop.
@@ -264,7 +305,7 @@ export default function Home() {
         <section className={`${styles.inner} ${styles.section} ${styles.band}`} id="board">
           <Reveal className={styles.sectionHead}>
             <div>
-              <span className={`${styles.tag} ${styles.headLabel}`}>Example requests</span>
+              <SectionLabel icon="list" block>Example requests</SectionLabel>
               <h2 className={styles.h2}>What buyers ask for</h2>
               <p className={styles.headSub}>
                 Each card is a request with its winning bid. Open one and pay for
@@ -296,7 +337,7 @@ export default function Home() {
                       <span className={styles.productPriceBlock}>
                         <span className={styles.productPriceLabel}>Winning bid</span>
                         <span className={`${styles.productPrice} money`}>
-                          ₦{item.naira.toLocaleString("en-NG")}
+                          ${item.usd.toLocaleString("en-US")}
                         </span>
                       </span>
                       <span className={styles.productGo} aria-hidden="true">→</span>
@@ -311,7 +352,7 @@ export default function Home() {
         {/* ================================================ FOR SHOPS */}
         <section className={`${styles.inner} ${styles.section}`} id="shops">
           <Reveal className={styles.groupHead}>
-            <span className={`${styles.groupTag} ${styles.groupShops}`}>For shops</span>
+            <GroupLabel who="shops">For shops</GroupLabel>
             <h2 className={styles.h2}>
               Free tools that <em>bring you buyers.</em>
             </h2>
@@ -368,7 +409,7 @@ export default function Home() {
                   <Link className={styles.panelLink} href="/shops#restock-alerts">Learn more →</Link>
                 </div>
                 <div className={styles.panelVisual}>
-                  <Orbit
+                  <SidePops
                     items={[
                       { label: "Restock alerts", icon: ICON.bell },
                       { label: "Demand near you", icon: ICON.chart },
@@ -384,216 +425,222 @@ export default function Home() {
           </Stagger>
         </section>
 
-        {/* Agent, on inverse ground */}
-        <section className={styles.inverse} id="agent">
-          <div className={styles.inner}>
-            <div className={styles.splitWide}>
-              <Reveal>
-                <span className={`${styles.tag} ${styles.headLabel}`}>Automated bidding</span>
-                <h2 className={styles.h2}>
-                  Shops bid while they are <em>closed.</em>
-                </h2>
-                <p className={styles.headSub}>
-                  A merchant sets their minimum profit once. After that their
-                  agent watches every matching request, bids inside those
-                  limits, and tells them exactly why it landed on that number.
-                </p>
-                <div className={styles.steps}>
-                  <div className={styles.step}>
-                    <span className={styles.stepNum}>1</span>
-                    <div>
-                      <div className={styles.stepTitle}>You post</div>
-                      <p className={styles.body}>What you want, your budget, how far you will travel.</p>
-                    </div>
-                  </div>
-                  <div className={styles.step}>
-                    <span className={styles.stepNum}>2</span>
-                    <div>
-                      <div className={styles.stepTitle}>Shops are matched</div>
-                      <p className={styles.body}>We check stock in every shop inside your radius, not the whole country.</p>
-                    </div>
-                  </div>
-                  <div className={styles.step}>
-                    <span className={styles.stepNum}>3</span>
-                    <div>
-                      <div className={styles.stepTitle}>Bids come to you</div>
-                      <p className={styles.body}>Compare and accept. Money moves out of escrow only when you confirm you got the item.</p>
-                    </div>
-                  </div>
-                </div>
-              </Reveal>
-
-              <Reveal delay={0.1}>
-                <div className={styles.feedCard}>
-                  <div className={styles.feedHead}>
-                    <div className={styles.feedRequest}>Nike Air Force 1, size 43, white</div>
-                    <div className={styles.feedMeta}>
-                      <span>Budget ₦85,000</span>
-                      <span>Within 10 km</span>
-                      <span className={styles.feedLive}><span className={styles.dot} />4 bids</span>
-                    </div>
-                  </div>
-                  {bids.map((b, i) => (
-                    <SlideInRow
-                      key={b.merchant}
-                      index={i}
-                      className={`${styles.bid} ${b.agent ? styles.bidAgent : ""}`}
-                    >
-                      <span className={styles.avatar}>{b.initials}</span>
-                      <div className={styles.bidBody}>
-                        <div className={styles.bidTop}>
-                          <span className={styles.merchant}>{b.merchant}</span>
-                          <span className={styles.dist}>{b.meta}</span>
-                        </div>
-                        {b.why ? (
-                          <p className={b.agent ? styles.bidWhy : styles.bidNote}>{b.why}</p>
-                        ) : null}
-                      </div>
-                      <div className={styles.bidRight}>
-                        <span className={`${styles.price} money`}>{b.price}</span>
-                        <span className={`${styles.chip} ${b.chip}`}>{b.label}</span>
-                      </div>
-                    </SlideInRow>
-                  ))}
-                </div>
-
-                {/* Scale runs ₦20,000 to ₦150,000. Percentages below are
-                    positions on that scale, not arbitrary values. */}
-                <div style={{ marginTop: "1.75rem" }}>
-                  <span className={`${styles.tag} ${styles.headLabel}`}>
-                    Your budget sets the range
-                  </span>
-
-                  <div className={styles.range}>
-                    <div className={styles.rangeBidRow}>
-                      <div className={styles.rangeBid} style={{ left: "47.7%" }}>
-                        <span className={styles.rangeBidLabel}>Best bid</span>
-                        <span className={styles.rangeBidAmt}>₦82,000</span>
-                        <div className={styles.rangeBidStem} />
-                      </div>
-                    </div>
-
-                    <div className={styles.rangeTrack}>
-                      <div className={styles.rangeOut} style={{ left: 0, width: "17.3%" }} />
-                      <div className={styles.rangeZone} style={{ left: "17.3%", width: "65.4%" }} />
-                      <div className={styles.rangeOut} style={{ left: "82.7%", right: 0 }} />
-                      <div className={styles.rangeDot} style={{ left: "47.7%" }} />
-                    </div>
-
-                    <div className={styles.rangeMarks}>
-                      <div className={styles.rangeMark} style={{ left: "17.3%" }}>
-                        <div className={styles.rangeTick} />
-                        <div className={styles.rangeAmt}>₦42,500</div>
-                        <div className={styles.rangeLbl}>Lowest a shop may bid</div>
-                      </div>
-                      <div className={styles.rangeMark} style={{ left: "50%" }}>
-                        <div className={styles.rangeTick} />
-                        <div className={styles.rangeAmt}>₦85,000</div>
-                        <div className={styles.rangeLbl}>Your budget</div>
-                      </div>
-                      <div className={styles.rangeMark} style={{ left: "82.7%" }}>
-                        <div className={styles.rangeTick} />
-                        <div className={styles.rangeAmt}>₦127,500</div>
-                        <div className={styles.rangeLbl}>Highest a shop may bid</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </Reveal>
-            </div>
-          </div>
-        </section>
+        <AgentSection />
 
         {/* ================================================ FOR BRANDS */}
         <section className={styles.brands} id="brands">
           <div className={styles.inner}>
-            <div className={styles.splitWide}>
-              <Reveal>
-                <span className={`${styles.groupTag} ${styles.groupBrands}`}>For brands and importers</span>
-                <h2 className={styles.h2}>
-                  See what Nigeria asks for <em>and cannot find.</em>
-                </h2>
-                <p className={styles.headSub}>
-                  Every request on Bidazk is demand with a budget attached. Most
-                  of it never shows up in anyone&apos;s sales figures, because the
-                  sale never happened. Manufacturers and importers can finally
-                  see it.
-                </p>
-                <div className={styles.brandValues}>
-                  {brandValues.map((v, i) => (
-                    <div className={styles.brandValue} key={v.title}>
-                      <span className={styles.brandValueNum}>0{i + 1}</span>
-                      <div>
-                        <div className={styles.stepTitle}>{v.title}</div>
-                        <p className={styles.body}>{v.body}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <p className={styles.brandPrivacy}>
-                  Only ever aggregated and anonymised. No report can be traced
-                  back to a person.
-                </p>
-                <Link className={styles.btnGhost} href="/faq?topic=brands">
-                  How the demand data works
-                </Link>
-              </Reveal>
+            <DemandBurst>
+              <GroupLabel who="brands">For brands and importers</GroupLabel>
+              <h2 className={styles.h2}>
+                See what every market asks for <em>and cannot find.</em>
+              </h2>
+              <p className={`${styles.headSub} ${styles.brandSub}`}>
+                Every request on Bidazk is demand with a budget attached. Most
+                of it never shows up in anyone&apos;s sales figures, because the
+                sale never happened. Manufacturers and importers can finally
+                see it.
+              </p>
+            </DemandBurst>
 
-              <Reveal delay={0.1}>
-                <div className={styles.demandCard}>
-                  <div className={styles.demandHead}>
-                    <div>
-                      <div className={styles.demandTitle}>Unmet demand report</div>
-                      <div className={styles.demandMeta}>Lagos · last 7 days</div>
-                    </div>
-                    <span className={styles.demandBadge}>Illustrative</span>
-                  </div>
-
-                  <div className={styles.demandLegend}>
-                    <span><i className={styles.legendAsked} /> Asked for</span>
-                    <span><i className={styles.legendSupplied} /> Shops had it</span>
-                  </div>
-
-                  <ul className={styles.demandRows}>
-                    {demand.map((d) => {
-                      const gap = Math.round(((d.asked - d.supplied) / d.asked) * 100);
-                      return (
-                        <li className={styles.demandRow} key={d.item}>
-                          <div className={styles.demandRowTop}>
-                            <span className={styles.demandItem}>
-                              {d.item} <span className={styles.demandArea}>· {d.area}</span>
-                            </span>
-                            <span className={`${styles.demandGap} figure`}>{gap}% unmet</span>
-                          </div>
-                          <div className={styles.demandBar} aria-hidden="true">
-                            <span
-                              className={styles.demandAsked}
-                              style={{ width: `${(d.asked / DEMAND_MAX) * 100}%` }}
-                            >
-                              <span
-                                className={styles.demandSupplied}
-                                style={{ width: `${(d.supplied / d.asked) * 100}%` }}
-                              />
-                            </span>
-                          </div>
-                          <div className={`${styles.demandNums} figure`}>
-                            {d.asked} asked · {d.supplied} supplied
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
-
-                  <div className={styles.demandInsight}>
-                    <span className={styles.demandInsightTag}>Signal</span>
+            <Stagger className={styles.panelGrid}>
+              {/* Wide panel: the report itself, pinned to the panel's bottom
+                  edge like the phone scenes in the groups above. */}
+              <StaggerItem className={`${styles.panel} ${styles.panelWide} ${styles.panelReport} ${styles.screenPanel} ${styles.tintSand}`}>
+                <div>
+                  <h3 className={styles.h3}>{brandValues[0].title}</h3>
+                  <p className={styles.body}>{brandValues[0].body}</p>
+                  <div className={styles.demandCallout}>
+                    <span className={`${styles.demandCalloutNum} figure`}>27</span>
                     <p>
-                      31 people near Ajah asked for a 3.5KVA generator. Only 4
-                      shops had one. Median budget ₦310,000.
+                      people near Ajah asked for a 3.5KVA generator last week
+                      and found no shop that had one.
                     </p>
                   </div>
+                  <Link className={styles.panelLink} href="/faq?topic=brands">
+                    How the demand data works →
+                  </Link>
                 </div>
-              </Reveal>
-            </div>
+
+                <InsightsScreen tab="Demand" label="Illustrative Insights screen: unmet demand in Lagos by area">
+                  <div className={styles.dashTop}>
+                    <div>
+                      <div className={styles.dashTitle}>Unmet demand</div>
+                      <div className={styles.dashSub}>Requests no shop could fill, by area</div>
+                    </div>
+                    <div className={styles.dashFilters} aria-hidden="true">
+                      <span className={styles.dashSelect}>Lagos</span>
+                      <span className={styles.dashSelect}>Last 7 days</span>
+                    </div>
+                  </div>
+
+                  <table className={styles.dashTable}>
+                    <thead>
+                      <tr>
+                        <th>Item</th>
+                        <th className={styles.num}>Requests</th>
+                        <th className={`${styles.num} ${styles.dashFilled}`}>Filled</th>
+                        <th className={styles.dashSorted}>Unmet</th>
+                        <th className={`${styles.num} ${styles.dashMedian}`}>Median budget</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {demand.map((d) => {
+                        const gap = Math.round(((d.asked - d.supplied) / d.asked) * 100);
+                        return (
+                          <tr key={d.item}>
+                            <td>
+                              <span className={styles.dashItem}>{d.item}</span>
+                              <span className={styles.dashArea}>{d.area}</span>
+                            </td>
+                            <td className={`${styles.num} figure`}>{d.asked}</td>
+                            <td className={`${styles.num} ${styles.dashFilled} figure`}>{d.supplied}</td>
+                            <td>
+                              <span className={styles.dashGap}>
+                                <span className={styles.dashTrack} aria-hidden="true">
+                                  <span style={{ width: `${gap}%` }} />
+                                </span>
+                                <span className="figure">{gap}%</span>
+                              </span>
+                            </td>
+                            <td className={`${styles.num} ${styles.dashMedian} figure`}>{d.median}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+
+                  <div className={styles.dashFoot}>
+                    <span>5 of 214 items</span>
+                    <span>Illustrative data</span>
+                  </div>
+                </InsightsScreen>
+              </StaggerItem>
+
+              <div className={`${styles.panelGrid} ${styles.panelGrid2}`}>
+                {/* Prices tab: how one item's budgets spread, and where the
+                    winning bids landed. A histogram, as a pricing tool would. */}
+                <StaggerItem className={`${styles.panel} ${styles.screenPanel} ${styles.tintGreen}`}>
+                  <div>
+                    <h3 className={styles.h3}>{brandValues[1].title}</h3>
+                    <p className={styles.body}>{brandValues[1].body}</p>
+                  </div>
+                  <InsightsScreen tab="Prices" label="Illustrative Insights screen: budgets for a 3.5KVA generator in Ajah">
+                    <div className={styles.dashTop}>
+                      <div>
+                        <div className={styles.dashTitle}>Generator 3.5KVA</div>
+                        <div className={styles.dashSub}>31 budgets from Ajah, last 30 days</div>
+                      </div>
+                    </div>
+
+                    <div className={styles.dashStats}>
+                      <div>
+                        <span className={styles.dashStatLabel}>Median budget</span>
+                        <span className={`${styles.dashStatValue} figure`}>$200</span>
+                      </div>
+                      <div>
+                        <span className={styles.dashStatLabel}>Winning bids</span>
+                        <span className={`${styles.dashStatValue} figure`}>$185–$220</span>
+                      </div>
+                    </div>
+
+                    <div className={styles.histo} aria-hidden="true">
+                      {budgetBins.map((n, i) => (
+                        <span
+                          key={i}
+                          className={i >= 3 && i <= 5 ? styles.histoWin : undefined}
+                          style={{ height: `${(n / BIN_MAX) * 100}%` }}
+                        />
+                      ))}
+                      <i className={styles.histoMedian} style={{ left: "50%" }} />
+                    </div>
+                    <div className={`${styles.histoAxis} figure`}>
+                      <span>$140</span>
+                      <span>$200</span>
+                      <span>$260</span>
+                    </div>
+
+                    <div className={styles.dashFoot}>
+                      <span className={styles.histoKey}><i /> Budgets with a winning bid</span>
+                      <span>Illustrative data</span>
+                    </div>
+                  </InsightsScreen>
+                </StaggerItem>
+
+                {/* Stock gaps tab: requests climbing week on week, by city */}
+                <StaggerItem className={`${styles.panel} ${styles.screenPanel} ${styles.tintSky}`}>
+                  <div>
+                    <h3 className={styles.h3}>{brandValues[2].title}</h3>
+                    <p className={styles.body}>{brandValues[2].body}</p>
+                  </div>
+                  <InsightsScreen tab="Stock gaps" label="Illustrative Insights screen: items with rising requests by city">
+                    <div className={styles.dashTop}>
+                      <div>
+                        <div className={styles.dashTitle}>Rising requests</div>
+                        <div className={styles.dashSub}>Week on week, items shops are short of</div>
+                      </div>
+                      <div className={styles.dashFilters} aria-hidden="true">
+                        <span className={styles.dashSelect}>All cities</span>
+                      </div>
+                    </div>
+
+                    <table className={styles.dashTable}>
+                      <thead>
+                        <tr>
+                          <th>Item</th>
+                          <th>6 weeks</th>
+                          <th className={styles.num}>This week</th>
+                          <th className={`${styles.num} ${styles.dashSorted}`}>Change</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {trends.map((t) => (
+                          <tr key={t.item}>
+                            <td>
+                              <span className={styles.dashItem}>{t.item}</span>
+                              <span className={styles.dashArea}>{t.city}</span>
+                            </td>
+                            <td>
+                              {/* Weekly requests as columns on one shared scale, so rows
+                                  compare with each other; this week is the dark bar. */}
+                              <svg className={styles.trendSpark} viewBox="0 0 66 24" aria-hidden="true">
+                                {t.weeks.map((v, i) => {
+                                  const h = Math.max(2, (v / TREND_MAX) * 22);
+                                  return (
+                                    <rect
+                                      key={i}
+                                      x={i * 11}
+                                      y={23 - h}
+                                      width={8}
+                                      height={h}
+                                      rx={1.5}
+                                      className={i === t.weeks.length - 1 ? styles.trendNow : undefined}
+                                    />
+                                  );
+                                })}
+                                <line x1={0} x2={63} y1={23.5} y2={23.5} />
+                              </svg>
+                            </td>
+                            <td className={`${styles.num} figure`}>{t.weeks[t.weeks.length - 1]}</td>
+                            <td className={`${styles.num} ${styles.trendChange} figure`}>+{t.change}%</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+
+                    <div className={styles.dashFoot}>
+                      <span>3 of 58 items</span>
+                      <span>Illustrative data</span>
+                    </div>
+                  </InsightsScreen>
+                </StaggerItem>
+              </div>
+            </Stagger>
+
+            <p className={styles.brandPrivacy}>
+              Only ever aggregated and anonymised. No report can be traced back
+              to a person.
+            </p>
           </div>
         </section>
 
@@ -649,69 +696,17 @@ export default function Home() {
         {/* FAQ */}
         <section className={`${styles.inner} ${styles.section} ${styles.band}`}>
           <div className={styles.narrow} style={{ marginBottom: "2.25rem" }}>
-            <span className={`${styles.tag} ${styles.headLabel}`}>Questions</span>
+            <SectionLabel icon="question" tone="sky" block>Questions</SectionLabel>
             <h2 className={styles.h2}>The things people ask first</h2>
           </div>
           <Faq initialTopic="buyers" linkToAll />
         </section>
 
-        {/* Closer: on the same grey as the FAQ, running down to the footer */}
-        <section className={`${styles.inner} ${styles.band} ${styles.closerSection}`}>
-          <Reveal className={styles.closer}>
-            <h2 className={styles.h2}>Tell us what you want</h2>
-            <p className={styles.headSub} style={{ marginInline: "auto" }}>
-              Try it now: one phone sells, another buys, and the payment waits in escrow on Solana devnet.
-            </p>
-            <div className={styles.closerRow}>
-              <Link className={`${styles.btnOnBrand} ${styles.btnLarge}`} href="/demo">Open the live demo</Link>
-              <Link className={`${styles.btnGhost} ${styles.btnLarge}`} href="/how-it-works">How escrow works</Link>
-            </div>
-          </Reveal>
-        </section>
+        {/* Closing card: the app is coming, and the live demo works today */}
+        <AppCard />
       </main>
 
-      <footer className={styles.footer}>
-        <div className={styles.inner}>
-        <div className={styles.footerGrid}>
-          <div className={styles.footerCol}>
-            <Logo onDark size={32} />
-            <p className={styles.footerBlurb}>
-              The reverse marketplace for physical goods. Buyers ask, shops bid,
-              escrow holds the money until it is delivered.
-            </p>
-          </div>
-          <div className={styles.footerCol}>
-            <h4>Buy</h4>
-            <ul>
-              <li><a href="#board">Example requests</a></li>
-              <li><a href="#agent">How bidding works</a></li>
-              <li><Link href="/how-it-works">Escrow and disputes</Link></li>
-              <li><Link href="/demo">Live escrow demo</Link></li>
-              <li><Link href="/faq">All questions</Link></li>
-            </ul>
-          </div>
-          <div className={styles.footerCol}>
-            <h4>Sell</h4>
-            <ul>
-              <li><Link href="/shops">Shop tools</Link></li>
-              <li><Link href="/shops#pos">Offline POS</Link></li>
-            </ul>
-          </div>
-          <div className={styles.footerCol}>
-            <h4>Brands</h4>
-            <ul>
-              <li><a href="#brands">Demand data</a></li>
-              <li><Link href="/pitch">Read the pitch</Link></li>
-            </ul>
-          </div>
-        </div>
-        <div className={styles.footerBase}>
-          <span>© 2026 Bidazk</span>
-          <span className={styles.spacer} />
-          <span>Design preview. Copy and imagery not final.</span>
-        </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

@@ -22,11 +22,11 @@ export function requestKey(r: SearchRequest): string {
   return `${r.q.toLowerCase()}|${r.min ?? ""}|${r.max ?? ""}`;
 }
 
-function nairaText(n: number): string {
-  return `₦${n.toLocaleString("en-NG")}`;
+function usdText(n: number): string {
+  return `$${n.toLocaleString("en-US")}`;
 }
 
-function parseNaira(text: string): number | null {
+function parseUsd(text: string): number | null {
   const digits = text.replace(/[^0-9]/g, "");
   return digits ? Number(digits) : null;
 }
@@ -36,9 +36,9 @@ function inBudget(n: number, r: SearchRequest): boolean {
 }
 
 function budgetText(r: SearchRequest): string {
-  if (r.min !== null && r.max !== null) return `${nairaText(r.min)} – ${nairaText(r.max)}`;
-  if (r.max !== null) return `up to ${nairaText(r.max)}`;
-  if (r.min !== null) return `from ${nairaText(r.min)}`;
+  if (r.min !== null && r.max !== null) return `${usdText(r.min)} – ${usdText(r.max)}`;
+  if (r.max !== null) return `up to ${usdText(r.max)}`;
+  if (r.min !== null) return `from ${usdText(r.min)}`;
   return "";
 }
 
@@ -49,7 +49,7 @@ type Found = { item: CatalogItem; bids: Bid[] };
 function find(r: SearchRequest): { found: Found[]; keywordHits: CatalogItem[] } {
   const keywordHits = searchCatalog(r.q);
   const found = keywordHits
-    .map((item) => ({ item, bids: bidsFor(item).filter((b) => inBudget(b.naira, r)) }))
+    .map((item) => ({ item, bids: bidsFor(item).filter((b) => inBudget(b.usd, r)) }))
     .filter((f) => f.bids.length > 0 && f.bids[0].live);
   return { found, keywordHits };
 }
@@ -72,7 +72,7 @@ function scanScript(r: SearchRequest): string[] {
     }
     for (const f of found) {
       lines.push(
-        `> MATCH  ${f.item.name}  ·  ${f.bids.length} bid${f.bids.length === 1 ? "" : "s"}  ·  best ${nairaText(f.bids[0].naira)}`,
+        `> MATCH  ${f.item.name}  ·  ${f.bids.length} bid${f.bids.length === 1 ? "" : "s"}  ·  best ${usdText(f.bids[0].usd)}`,
       );
     }
     if (found.length > 0) lines.push("> Ranking bids by price, distance and rating…");
@@ -92,8 +92,8 @@ export default function SearchPanel(props: {
   onOpenOrder: (orderId: string) => void;
 }) {
   const [input, setInput] = useState(props.initial?.q ?? "");
-  const [minInput, setMinInput] = useState(props.initial?.min?.toLocaleString("en-NG") ?? "");
-  const [maxInput, setMaxInput] = useState(props.initial?.max?.toLocaleString("en-NG") ?? "");
+  const [minInput, setMinInput] = useState(props.initial?.min?.toLocaleString("en-US") ?? "");
+  const [maxInput, setMaxInput] = useState(props.initial?.max?.toLocaleString("en-US") ?? "");
   const [request, setRequest] = useState<SearchRequest | null>(props.initial);
   const [shown, setShown] = useState(props.instant ? Number.MAX_SAFE_INTEGER : 0);
   const timers = useRef<number[]>([]);
@@ -125,13 +125,13 @@ export default function SearchPanel(props: {
   function run(text: string) {
     const q = text.trim();
     if (!q) return;
-    let min = parseNaira(minInput);
-    let max = parseNaira(maxInput);
+    let min = parseUsd(minInput);
+    let max = parseUsd(maxInput);
     if (min !== null && max !== null && min > max) [min, max] = [max, min];
     const next: SearchRequest = { q, min, max };
     setInput(q);
-    setMinInput(min?.toLocaleString("en-NG") ?? "");
-    setMaxInput(max?.toLocaleString("en-NG") ?? "");
+    setMinInput(min?.toLocaleString("en-US") ?? "");
+    setMaxInput(max?.toLocaleString("en-US") ?? "");
     setShown(0);
     setRequest(next);
     props.onSearch(next);
@@ -179,24 +179,24 @@ export default function SearchPanel(props: {
         <div className={styles.budgetRow}>
           <span className={styles.budgetLabel}>Budget (optional)</span>
           <label className={styles.budgetField}>
-            <span>₦</span>
+            <span>$</span>
             <input
               value={minInput}
               onChange={(e) => setMinInput(e.target.value)}
               placeholder="From"
               inputMode="numeric"
-              aria-label="Minimum budget in naira"
+              aria-label="Minimum budget in dollars"
             />
           </label>
           <span className={styles.budgetDash}>–</span>
           <label className={styles.budgetField}>
-            <span>₦</span>
+            <span>$</span>
             <input
               value={maxInput}
               onChange={(e) => setMaxInput(e.target.value)}
               placeholder="To"
               inputMode="numeric"
-              aria-label="Maximum budget in naira"
+              aria-label="Maximum budget in dollars"
             />
           </label>
         </div>
@@ -262,7 +262,7 @@ export default function SearchPanel(props: {
               <p className={styles.small}>
                 {`Shops have ${keywordHits.map((i) => i.name).join(", ")}, but the best bid ${
                   keywordHits.length === 1 ? "is" : "starts at"
-                } ${nairaText(Math.min(...keywordHits.map((i) => i.naira)))}, outside your budget (${budgetText(
+                } ${usdText(Math.min(...keywordHits.map((i) => i.usd)))}, outside your budget (${budgetText(
                   request,
                 )}). Widen your budget, or try another item:`}
               </p>
@@ -303,9 +303,9 @@ export default function SearchPanel(props: {
                         </span>
                       </span>
                       <span className={styles.bidAmount}>
-                        {nairaText(b.naira)}
+                        {usdText(b.usd)}
                         {b.live ? (
-                          <span className={styles.xlm}>({b.naira.toLocaleString("en-NG")} dNGN)</span>
+                          <span className={styles.xlm}>({b.usd.toLocaleString("en-US")} dUSD)</span>
                         ) : (
                           <span className={styles.demoListing}>Demo listing</span>
                         )}

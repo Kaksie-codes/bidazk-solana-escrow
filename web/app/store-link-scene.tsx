@@ -12,7 +12,7 @@
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 import { CATALOG } from "./demo/catalog";
-import { naira, useLoopClock } from "./use-loop-clock";
+import { usd, useLoopClock } from "./use-loop-clock";
 import d from "./devices.module.css";
 import s from "./store-link-scene.module.css";
 
@@ -237,7 +237,7 @@ export default function StoreLinkScene() {
                       <Image src={i.image} alt="" width={200} height={150} sizes="110px" className={s.itemImg} />
                       <span className={s.itemName}>{i.name}</span>
                       <span className={s.itemRow}>
-                        <b>{naira(i.naira)}</b>
+                        <b>{usd(i.usd)}</b>
                         <span className={`${s.order} ${i.id === 5 && t >= T.tapOrder ? s.orderDown : ""}`}>
                           Order
                           {i.id === 5 && <Tap at={T.tapOrder} t={t} />}
@@ -276,7 +276,7 @@ export default function StoreLinkScene() {
                       <b>AirPods Pro</b>
                       <small>Ade Gadgets · delivers today</small>
                     </span>
-                    <b className={s.sheetPrice}>{naira(AIRPODS.naira)}</b>
+                    <b className={s.sheetPrice}>{usd(AIRPODS.usd)}</b>
                   </div>
                   <span className={s.payBtn}>Pay into escrow</span>
                   <span className={s.sheetNote}>

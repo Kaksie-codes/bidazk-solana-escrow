@@ -1,14 +1,14 @@
 "use client";
 
 /* "Your money waits in escrow": the buyer's order screen, following the
-   ₦250,000 from payment to the shop. Paid, held in escrow with a delivery
+   $160 from payment to the shop. Paid, held in escrow with a delivery
    deadline, delivered, the buyer confirms, and only then is the shop paid.
    This is the part that is live on Solana devnet. Illustrative screen. */
 
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 import { CATALOG } from "./demo/catalog";
-import { naira, useLoopClock } from "./use-loop-clock";
+import { usd, useLoopClock } from "./use-loop-clock";
 import d from "./devices.module.css";
 import s from "./escrow-journey-scene.module.css";
 
@@ -27,7 +27,7 @@ export default function EscrowJourneyScene() {
   const { ref, t } = useLoopClock(LOOP, T.delivered + 300);
 
   const steps = [
-    { key: "paid", at: T.paid, title: "You paid ₦250,000", sub: "Card · 2:05 pm" },
+    { key: "paid", at: T.paid, title: "You paid $160", sub: "Card · 2:05 pm" },
     { key: "held", at: T.held, title: "Held in escrow", sub: "The shop can see it is there, but cannot touch it" },
     { key: "delivered", at: T.delivered, title: "Ade Gadgets marked it delivered", sub: "4:12 pm · you have 2 hours to check it" },
     { key: "released", at: T.released, title: "Paid to Ade Gadgets", sub: "Released when you confirmed" },
@@ -62,7 +62,7 @@ export default function EscrowJourneyScene() {
               <b>AirPods Pro</b>
               <small>from Ade Gadgets · Computer Village</small>
             </span>
-            <b className={s.price}>{naira(AIRPODS.naira)}</b>
+            <b className={s.price}>{usd(AIRPODS.usd)}</b>
           </div>
 
           {/* Where the money is right now */}
@@ -88,7 +88,7 @@ export default function EscrowJourneyScene() {
               </span>
               <span>
                 <b>
-                  {released ? "₦250,000 sent to Ade Gadgets" : done >= 2 ? "₦250,000 held in escrow" : "Paying…"}
+                  {released ? "$160 sent to Ade Gadgets" : done >= 2 ? "$160 held in escrow" : "Paying…"}
                 </b>
                 <small>
                   {released

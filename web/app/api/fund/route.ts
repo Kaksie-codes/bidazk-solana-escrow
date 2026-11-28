@@ -1,8 +1,8 @@
-/* The demo bank: gives a visitor's throwaway buyer wallet dNGN to spend and
+/* The demo bank: gives a visitor's throwaway buyer wallet Demo Dollars to spend and
    a little devnet SOL for fees, in one transaction.
 
    Why not the public faucet: devnet's faucet rate-limits by IP, and a room of
-   people on one Wi-Fi shares an IP. The bank is the dNGN mint authority and
+   people on one Wi-Fi shares an IP. The bank is the demo token's mint authority and
    holds a SOL float, so it funds everyone.
 
    The bank key lives only in the server environment (BANK_SECRET, base64 of
@@ -25,26 +25,49 @@ import { MINT_ADDRESS, RPC_URL } from "@/lib/escrow/config";
 
 export const runtime = "nodejs";
 
-const DNGN_GRANT = BigInt(10_000_000); // ₦10,000,000 of Demo Naira
-const DNGN_TOP_UP_BELOW = BigInt(1_000_000);
+/* The demo token has 0 decimals and 1 token = $1, so these are dollars. */
+const DEMO_USD_GRANT = BigInt(10_000); // $10,000 of Demo Dollars
+const DEMO_USD_TOP_UP_BELOW = BigInt(1_000);
 /* Each deal account costs the buyer ~0.002 SOL rent plus fees, so this covers
    several purchases. */
 const SOL_GRANT = 0.02 * LAMPORTS_PER_SOL;
 const SOL_TOP_UP_BELOW = 0.01 * LAMPORTS_PER_SOL;
 
-/* Best effort only: serverless instances do not share memory. It stops one
-   browser hammering the button, not a determined attacker, and the worst case
-   is draining worthless devnet SOL from the bank. */
+/* Best effort only: serverless instances do not share memory. The worst
+   case is draining worthless devnet SOL from the bank.
+
+   Sized for a live demo: a whole room on one Wi-Fi shares one IP address,
+   so the per-IP allowance has room for a crowd. Each wallet is limited on
+   its own (one press is enough; already-funded wallets cost nothing), and a
+   global cap protects the bank's SOL float from a script. */
 const WINDOW_MS = 10 * 60 * 1000;
-const MAX_PER_WINDOW = 5;
+const MAX_PER_IP = 60;
+const MAX_PER_WALLET = 3;
+const MAX_TOTAL = 400;
 const recent = new Map<string, number[]>();
 
-function rateLimited(ip: string): boolean {
+function overLimit(key: string, max: number): boolean {
   const now = Date.now();
-  const hits = (recent.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
+  const hits = (recent.get(key) ?? []).filter((t) => now - t < WINDOW_MS);
   hits.push(now);
-  recent.set(ip, hits);
-  return hits.length > MAX_PER_WINDOW;
+  recent.set(key, hits);
+  return hits.length > max;
+}
+
+/* Waits for the bank's transaction by polling its status over HTTP, which
+   survives the RPC rate-limiting a request; a websocket confirmation does not. */
+async function landed(connection: Connection, signature: string): Promise<boolean> {
+  for (let i = 0; i < 30; i++) {
+    await new Promise((r) => setTimeout(r, i === 0 ? 700 : 2000));
+    try {
+      const s = (await connection.getSignatureStatuses([signature])).value[0];
+      if (s?.err) return false;
+      if (s?.confirmationStatus === "confirmed" || s?.confirmationStatus === "finalized") return true;
+    } catch {
+      /* Rate-limited for a moment: ask again. */
+    }
+  }
+  return false;
 }
 
 function bankKeypair(): Keypair {
@@ -59,7 +82,6 @@ function fail(status: number, error: string) {
 
 export async function POST(req: Request) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
-  if (rateLimited(ip)) return fail(429, "Too many requests. Wait a few minutes and try again.");
 
   let owner: PublicKey;
   try {
@@ -67,6 +89,10 @@ export async function POST(req: Request) {
     owner = new PublicKey(String(address));
   } catch {
     return fail(400, "That is not a valid Solana address.");
+  }
+
+  if (overLimit(`wallet:${owner.toBase58()}`, MAX_PER_WALLET) || overLimit(`ip:${ip}`, MAX_PER_IP) || overLimit("all", MAX_TOTAL)) {
+    return fail(429, "The demo bank is busy. Wait a minute and try again.");
   }
 
   let bank: Keypair;
@@ -92,10 +118,10 @@ export async function POST(req: Request) {
   if (lamports < SOL_TOP_UP_BELOW) {
     tx.add(SystemProgram.transfer({ fromPubkey: bank.publicKey, toPubkey: owner, lamports: SOL_GRANT }));
   }
-  if (tokenBalance < DNGN_TOP_UP_BELOW) {
+  if (tokenBalance < DEMO_USD_TOP_UP_BELOW) {
     tx.add(
       createAssociatedTokenAccountIdempotentInstruction(bank.publicKey, ata, owner, mint),
-      createMintToInstruction(mint, ata, bank.publicKey, DNGN_GRANT),
+      createMintToInstruction(mint, ata, bank.publicKey, DEMO_USD_GRANT),
     );
   }
   if (tx.instructions.length === 0) {
@@ -103,12 +129,14 @@ export async function POST(req: Request) {
   }
 
   try {
-    const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash();
+    const { blockhash } = await connection.getLatestBlockhash();
     tx.feePayer = bank.publicKey;
     tx.recentBlockhash = blockhash;
     tx.sign(bank);
     const signature = await connection.sendRawTransaction(tx.serialize());
-    await connection.confirmTransaction({ signature, blockhash, lastValidBlockHeight }, "confirmed");
+    if (!(await landed(connection, signature))) {
+      return fail(502, "The demo bank sent your money but devnet has not confirmed it yet. Wait a moment and tap again.");
+    }
     return Response.json({ funded: true, signature });
   } catch (err) {
     console.error("demo bank failed", err);

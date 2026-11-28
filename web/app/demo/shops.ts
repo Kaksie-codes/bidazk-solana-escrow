@@ -27,7 +27,7 @@ export type Bid = {
   area: string;
   rating: number;
   km: number;
-  naira: number;
+  usd: number;
   live: boolean;
 };
 
@@ -48,13 +48,13 @@ export function bidsFor(item: CatalogItem): Bid[] {
       area: s.area,
       rating: s.rating,
       km: Math.round((2 + r * 7) * 10) / 10,
-      naira: Math.round((item.naira * (1.03 + r * 0.09)) / 500) * 500,
+      usd: Math.round(item.usd * (1.03 + r * 0.09)),
       live: false,
     }))
-    .sort((a, b) => a.naira - b.naira);
+    .sort((a, b) => a.usd - b.usd);
 
   return [
-    { shop: LIVE_SHOP_NAME, area: "Uyo", rating: 4.9, km: 1.2, naira: item.naira, live: true },
+    { shop: LIVE_SHOP_NAME, area: "Uyo", rating: 4.9, km: 1.2, usd: item.usd, live: true },
     ...others,
   ];
 }

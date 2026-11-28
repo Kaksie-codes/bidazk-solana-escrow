@@ -29,7 +29,10 @@ export function useLoopClock<T extends HTMLElement = HTMLDivElement>(loopMs: num
     return () => clearInterval(id);
   }, [reduced, loopMs]);
 
-  return { ref, t: reduced ? stillAt : t, reduced: !!reduced };
+  /* Jump the loop to a moment, for scenes the visitor can tap into. */
+  const seek = (ms: number) => setT(((ms % loopMs) + loopMs) % loopMs);
+
+  return { ref, t: reduced ? stillAt : t, reduced: !!reduced, seek };
 }
 
-export const naira = (n: number) => `₦${n.toLocaleString("en-NG")}`;
+export const usd = (n: number) => `$${n.toLocaleString("en-US")}`;

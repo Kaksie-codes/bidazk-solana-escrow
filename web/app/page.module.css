@@ -42,7 +42,8 @@
 /* Structural device: mono micro-label. Used only where something is being
    counted, timed, classified or flagged as provisional. */
 .tag {
-  font-family: var(--font-mono), ui-monospace, monospace;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   font-size: 0.64rem;
   font-weight: 600;
   letter-spacing: 0.14em;
@@ -101,7 +102,9 @@
   border-bottom: 1px solid var(--border-subtle);
 }
 
+/* The header runs a little wider than the page content. */
 .navInner {
+  max-width: 1360px;
   display: flex;
   align-items: center;
   gap: 1.5rem;
@@ -381,10 +384,16 @@
   margin-bottom: 2rem;
 }
 
+/* Section label: plain words in deep green, sentence case. Overrides the
+   micro-label styling it shares with .tag. */
 .headLabel {
-  color: var(--text-secondary);
   display: block;
-  margin-bottom: 0.7rem;
+  margin-bottom: 0.6rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  text-transform: none;
+  color: var(--green-800);
 }
 
 .headSub {
@@ -750,7 +759,8 @@
   border-radius: 7px;
   display: grid;
   place-items: center;
-  font-family: var(--font-mono), monospace;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   font-size: 0.72rem;
   font-weight: 700;
   color: var(--bg-inverse);
@@ -827,7 +837,8 @@
   border-radius: 9px;
   display: grid;
   place-items: center;
-  font-family: var(--font-mono), monospace;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   font-size: 0.7rem;
   font-weight: 700;
   background: var(--bg-raised);
@@ -938,7 +949,7 @@
 }
 
 .rangeBidAmt {
-  font-family: var(--font-mono), monospace;
+  font-family: var(--font-sans), system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   font-size: 0.86rem;
   font-weight: 700;
@@ -1016,7 +1027,7 @@
 }
 
 .rangeAmt {
-  font-family: var(--font-mono), monospace;
+  font-family: var(--font-sans), system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   font-size: 0.76rem;
   font-weight: 700;
@@ -1058,7 +1069,8 @@
 }
 
 .posModeChip {
-  font-family: var(--font-mono), monospace;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   font-size: 0.6rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1082,7 +1094,8 @@
 }
 
 .posTotalLbl {
-  font-family: var(--font-mono), monospace;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   font-size: 0.63rem;
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -1131,7 +1144,7 @@
 }
 
 .outboxCount {
-  font-family: var(--font-mono), monospace;
+  font-family: var(--font-sans), system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
   padding: 0.05rem 0.45rem;
@@ -1206,7 +1219,8 @@
 }
 
 .billingSave {
-  font-family: var(--font-mono), monospace;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   font-size: 0.58rem;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -1444,308 +1458,375 @@
 
 
 
-/* ── Closing CTA ──────────────────────────────────────────────────────── */
-
-.closer {
-  /* Brand green, like the testimonials: the page ends on the brand. */
-  border-radius: var(--radius);
-  background: var(--bg-brand-block);
-  color: #ffffff;
-  padding: clamp(2.5rem, 6vw, 4rem);
-  text-align: center;
-}
-
-.closerSection {
-  padding-bottom: clamp(3rem, 6vw, 5rem);
-}
-
-.closer .h2 {
-  color: #ffffff;
-}
-
-.closer .headSub {
-  color: rgba(255, 255, 255, 0.88);
-}
-
-/* On green: white main button with green text, white outline for the other. */
-.closer .btnOnBrand {
-  background: #ffffff;
-  color: var(--green-700);
-}
-
-.closer .btnOnBrand:hover {
-  background: var(--green-50);
-}
-
-.closer .btnGhost {
-  background: transparent;
-  border-color: rgba(255, 255, 255, 0.7);
-  color: #ffffff;
-}
-
-.closer .btnGhost:hover {
-  border-color: #ffffff;
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.closerRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.7rem;
-  justify-content: center;
-  margin-top: 1.75rem;
-}
-
-/* ── Footer ───────────────────────────────────────────────────────────── */
-
-.footer {
-  /* Full width, charcoal like the page's dark sections. */
-  background: var(--bg-inverse);
-  color: var(--text-on-inverse-soft);
-  padding-block: 3.5rem 2rem;
-}
-
-.footerGrid {
-  display: grid;
-  gap: 2rem;
-  grid-template-columns: 1fr;
-}
-
-@media (min-width: 720px) {
-  .footerGrid {
-    grid-template-columns: 1.6fr repeat(3, 1fr);
-  }
-}
-
-.footerCol h4 {
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  margin-bottom: 0.85rem;
-  color: var(--text-on-inverse);
-}
-
-.footerCol ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-}
-
-.footerCol a {
-  font-size: 0.86rem;
-  color: var(--text-on-inverse-soft);
-}
-
-.footerCol a:hover {
-  color: var(--accent-on-inverse);
-}
-
-.footer .brand {
-  color: var(--text-on-inverse);
-}
-
-.footer .brandDot {
-  color: var(--accent-on-inverse);
-}
-
-.footerBlurb {
-  font-size: 0.86rem;
-  line-height: 1.6;
-  color: var(--text-on-inverse-soft);
-  max-width: 32ch;
-  margin-top: 0.75rem;
-}
-
-.footerBase {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 1.5rem;
-  align-items: center;
-  margin-top: 2.5rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--border-on-inverse);
-  font-size: 0.8rem;
-  color: var(--text-on-inverse-soft);
-}
-
 /* ---------------------------------------------------------------- brands */
 
 .brands {
   padding-block: clamp(4rem, 9vw, 7rem);
-  background:
-    radial-gradient(60% 80% at 100% 0%, var(--green-50), transparent 70%),
-    var(--bg-canvas);
-  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
 }
 
-.brandValues {
-  display: flex;
-  flex-direction: column;
-  gap: 1.1rem;
-  margin-block: 1.75rem 1.25rem;
+/* The brands group uses the same tinted panels as buyers and shops: one
+   wide panel with the report pinned to its bottom edge, then two halves,
+   each with a small product visual. */
+
+.brands .panelGrid:not(.panelGrid2) {
+  margin-top: clamp(2rem, 4vw, 2.75rem);
 }
 
-.brandValue {
-  display: flex;
-  gap: 1rem;
-  align-items: flex-start;
-}
-
-.brandValueNum {
-  flex: none;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--green-700);
-  padding: 0.25rem 0.5rem;
-  border-radius: 6px;
-  background: var(--green-100);
+.brandSub {
+  margin-inline: auto;
 }
 
 .brandPrivacy {
+  max-width: 34rem;
+  margin: 1.5rem auto 0;
+  text-align: center;
   font-size: 0.85rem;
-  color: var(--text-secondary);
-  margin-bottom: 1.25rem;
-  padding-left: 0.75rem;
-  border-left: 2px solid var(--green-300);
+  line-height: 1.55;
+  color: var(--text-tertiary);
 }
 
-.demandCard {
-  position: relative;
-  padding: clamp(1.25rem, 3vw, 1.75rem);
-  border-radius: var(--radius);
-  border: 1px solid var(--border-default);
+/* The single headline number in the wide panel's copy column. */
+.demandCallout {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 1.4rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 14px;
   background: var(--bg-surface);
-  color: var(--text-primary);
-  box-shadow: 0 24px 48px -32px rgba(0, 30, 0, 0.3);
+  box-shadow: var(--shadow-sm);
+  max-width: 26rem;
+}
+
+.demandCalloutNum {
+  flex: none;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 2.4rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--danger-600);
+}
+
+.demandCallout p {
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+/* The report panel gives the screen more room than the copy. */
+/* Grid items default to min-width: auto, so without this the table's
+   width would push the panel past a phone screen. */
+.panelReport > * {
+  min-width: 0;
+}
+
+@media (min-width: 880px) {
+  .panelReport {
+    grid-template-columns: 0.8fr 1.2fr;
+  }
+}
+
+/* A screen from the brands dashboard: app bar, filters, a plain data
+   table. Neutral greys with one data colour, the way a real analytics
+   tool looks, cropped by the panel's bottom edge like the phones above. */
+/* Screen panels: the monitor runs off the panel's right and bottom
+   edges, so the visual drops those paddings and pins to the right. Three
+   classes, to beat .panelWide .panelVisual further down the file. */
+.panel.screenPanel .panelVisual {
+  margin: auto calc(var(--pad) * -1) calc(var(--pad) * -1) 0;
+  justify-content: flex-end;
+}
+
+/* A desktop monitor cropped by the panel's bottom edge, like the phones
+   above: same ink bezel, no chin or stand. The screen content is drawn a
+   touch smaller, the way a real desktop UI looks at a distance. */
+.monitorWrap {
+  width: min(100%, 600px);
+}
+
+/* The bezel is a top and left border only, over a white fill. A dark fill
+   would fringe grey where the panel's rounded corner clips the screen. */
+.monitor {
+  border-top: 10px solid #202021;
+  border-left: 10px solid #202021;
+  border-radius: 14px 0 0 0;
+  background: var(--bg-surface);
+  box-shadow: 0 30px 60px -28px rgba(20, 23, 20, 0.55);
+}
+
+.monitorScreen {
+  border-radius: 4px 0 0 0;
+  background: var(--bg-surface);
   overflow: hidden;
 }
 
-
-.demandHead {
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.1rem;
+.monitorScreen > * {
+  zoom: 0.86;
 }
 
-.demandTitle {
-  font-weight: 680;
-  font-size: 1.05rem;
+.browserBar {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  height: 34px;
+  padding-inline: 0.75rem;
+  background: var(--bg-sunken);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.browserDots {
+  display: flex;
+  gap: 5px;
+}
+
+.browserDots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+
+.browserUrl {
+  flex: 1;
+  max-width: 260px;
+  margin-inline: auto;
+  padding: 0.22rem 0.7rem;
+  border-radius: 6px;
+  background: var(--bg-surface);
+  font-size: 0.7rem;
+  color: var(--text-tertiary);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dash {
+  background: var(--bg-surface);
+  font-size: 0.8rem;
+  color: var(--text-primary);
+}
+
+.dashBar {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  height: 42px;
+  padding-inline: 0.9rem;
+  border-bottom: 1px solid var(--border-default);
+  background: var(--bg-raised);
+}
+
+.dashApp {
+  font-weight: 650;
+  font-size: 0.82rem;
+  padding-right: 0.6rem;
+  border-right: 1px solid var(--border-default);
+}
+
+.dashTabs {
+  display: flex;
+  align-self: stretch;
+  gap: 1rem;
+  padding-left: 0.2rem;
+  color: var(--text-tertiary);
+}
+
+.dashTabs span {
+  display: flex;
+  align-items: center;
+  border-bottom: 2px solid transparent;
+}
+
+.dashTabs .dashTabOn {
+  color: var(--text-primary);
+  font-weight: 600;
+  border-bottom-color: var(--green-700);
+}
+
+.dashUser {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--sage-200);
+  color: var(--sage-800);
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+
+.dashBody {
+  padding: 1rem 1rem 0.9rem;
+}
+
+.dashTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.9rem;
+}
+
+.dashTitle {
+  font-size: 0.98rem;
+  font-weight: 650;
   letter-spacing: -0.01em;
 }
 
-.demandMeta {
-  font-size: 0.8rem;
-  color: var(--text-tertiary);
-  margin-top: 0.15rem;
-}
-
-.demandBadge {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 0.3rem 0.55rem;
-  border-radius: 999px;
-  border: 1px solid var(--border-default);
+.dashSub {
+  margin-top: 0.1rem;
+  font-size: 0.74rem;
   color: var(--text-tertiary);
 }
 
-.demandLegend {
-  position: relative;
+.dashFilters {
   display: flex;
-  gap: 1.1rem;
-  font-size: 0.78rem;
-  color: var(--text-secondary);
-  margin-bottom: 1rem;
-}
-
-.demandLegend span {
-  display: inline-flex;
-  align-items: center;
   gap: 0.4rem;
 }
 
-.legendAsked,
-.legendSupplied {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
+/* Select boxes, drawn with a chevron so they read as controls. */
+.dashSelect {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 28px;
+  padding: 0 0.6rem;
+  border: 1px solid var(--border-default);
+  border-radius: 7px;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--text-secondary);
 }
 
-.legendAsked {
-  background: var(--bg-sunken);
-  border: 1px solid var(--border-strong);
+.dashSelect::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  margin-top: -3px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
 }
 
-.legendSupplied {
-  background: var(--green-600);
+.dashTable {
+  width: 100%;
+  border-collapse: collapse;
 }
 
-.demandRows {
-  position: relative;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.95rem;
-}
-
-.demandRowTop {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.75rem;
-  margin-bottom: 0.4rem;
-}
-
-.demandItem {
-  font-size: 0.9rem;
+.dashTable th {
+  padding: 0.5rem 0.55rem;
+  border-block: 1px solid var(--border-default);
+  background: var(--bg-raised);
+  font-size: 0.7rem;
   font-weight: 600;
+  color: var(--text-tertiary);
+  text-align: left;
+  white-space: nowrap;
 }
 
-.demandArea {
-  font-weight: 400;
+.dashTable td {
+  padding: 0.62rem 0.55rem;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.dashTable .num {
+  text-align: right;
+}
+
+/* The column the table is sorted by, with a small down arrow. */
+.dashTable .dashSorted {
+  color: var(--text-primary);
+}
+
+.dashSorted::after {
+  content: "";
+  display: inline-block;
+  margin-left: 0.35rem;
+  border: 3.5px solid transparent;
+  border-top: 4.5px solid currentColor;
+  border-bottom: 0;
+  vertical-align: middle;
+}
+
+.dashItem {
+  display: block;
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+
+.dashArea {
+  display: block;
+  margin-top: 0.05rem;
+  font-size: 0.72rem;
   color: var(--text-tertiary);
 }
 
-.demandGap {
-  flex: none;
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: #b91c1c;
+.dashGap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
 }
 
-.demandBar {
-  height: 10px;
-  border-radius: 999px;
-  background: var(--bg-raised);
+.dashGap .figure {
+  min-width: 2.4rem;
+  text-align: right;
+}
+
+.dashTrack {
+  position: relative;
+  width: 64px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--bg-sunken);
   overflow: hidden;
 }
 
-.demandAsked {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--bg-sunken);
-  box-shadow: inset 0 0 0 1px var(--border-default);
+.dashTrack span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+  background: var(--green-700);
   transform-origin: left center;
   animation: demandGrow 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-.demandSupplied {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--green-600);
+.dashMedian {
+  color: var(--text-secondary);
+}
+
+.dashFoot {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 0.75rem;
+  font-size: 0.72rem;
+  color: var(--text-tertiary);
+}
+
+/* Narrow screens: drop the budget column rather than squeeze the table. */
+@media (max-width: 520px) {
+  .dashTable .dashMedian,
+  .dashTable .dashFilled,
+  .dashTabs span:not(.dashTabOn),
+  .dashSelect + .dashSelect {
+    display: none;
+  }
+  .dashTrack {
+    width: 36px;
+  }
+  .dashTable td:first-child {
+    white-space: normal;
+  }
+  .dashTable th,
+  .dashTable td {
+    padding-inline: 0.4rem;
+  }
 }
 
 @keyframes demandGrow {
@@ -1758,45 +1839,126 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .demandAsked {
+  .dashTrack span {
     animation: none;
   }
 }
 
-.demandNums {
-  font-size: 0.72rem;
-  color: var(--text-tertiary);
-  margin-top: 0.3rem;
+/* ── Prices tab: headline figures over a budget histogram ── */
+
+.dashStats {
+  display: flex;
+  gap: 1.75rem;
+  margin-bottom: 1rem;
 }
 
-.demandInsight {
+.dashStatLabel {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--text-tertiary);
+}
+
+.dashStatValue {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 1.05rem;
+  font-weight: 650;
+  color: var(--text-primary);
+}
+
+/* Bars rise from a baseline. Budget buckets that held a winning bid are
+   brand green; the rest are neutral. A thin ink line marks the median. */
+.histo {
   position: relative;
   display: flex;
-  gap: 0.75rem;
-  align-items: flex-start;
-  margin-top: 1.4rem;
-  padding: 0.9rem 1rem;
-  border-radius: 12px;
-  background: var(--green-50);
-  border: 1px solid var(--green-200);
+  align-items: flex-end;
+  gap: 4px;
+  height: 92px;
+  padding-top: 6px;
+  border-bottom: 1px solid var(--border-strong);
 }
 
-.demandInsightTag {
-  flex: none;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.66rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 0.2rem 0.45rem;
-  border-radius: 6px;
+.histo span {
+  flex: 1;
+  min-height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--sage-300);
+  transform-origin: bottom center;
+  animation: histoGrow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.histo .histoWin {
   background: var(--green-700);
-  color: #ffffff;
 }
 
-.demandInsight p {
-  margin: 0;
-  font-size: 0.88rem;
-  line-height: 1.5;
+.histoMedian {
+  position: absolute;
+  top: 0;
+  bottom: -5px;
+  width: 0;
+  border-left: 1.5px dashed var(--text-primary);
+}
+
+.histoAxis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.4rem;
+  font-size: 0.7rem;
+  color: var(--text-tertiary);
+}
+
+.histoKey {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.histoKey i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--green-700);
+}
+
+@keyframes histoGrow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .histo span {
+    animation: none;
+  }
+}
+
+/* ── Stock gaps tab: sparkline and change columns in the shared table ── */
+
+.trendSpark {
+  display: block;
+  width: 66px;
+  height: 24px;
+}
+
+.trendSpark rect {
+  fill: var(--green-200);
+}
+
+.trendSpark .trendNow {
+  fill: var(--green-700);
+}
+
+.trendSpark line {
+  stroke: var(--border-default);
+  stroke-width: 1;
+}
+
+.dashTable .trendChange {
+  font-weight: 650;
+  color: var(--green-800);
 }
 
 /* ---------------------------------------------------------------- product cards
@@ -1858,7 +2020,8 @@
   left: 0.75rem;
   padding: 0.3rem 0.6rem;
   border-radius: 999px;
-  font-family: var(--font-mono), ui-monospace, monospace;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   font-size: 0.66rem;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -2087,40 +2250,31 @@
   margin-top: 0.2rem;
 }
 
+/* Audience label: an icon chip on the group's panel tint, then the words
+   in sentence case. No pill, no tracking, no capitals. */
 .groupTag {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.35rem 0.8rem;
-  border-radius: 999px;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.72rem;
+  gap: 0.6rem;
+  font-size: 0.98rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  color: var(--text-primary);
 }
 
-.groupTag::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
+.groupIcon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  color: var(--text-primary);
+  box-shadow: inset 0 0 0 1px rgba(0, 30, 0, 0.06);
 }
 
-.groupBuyers {
-  background: var(--green-50);
-  color: var(--green-800);
-}
-
-.groupShops {
-  background: #f0f7ff;
-  color: #1d4ed8;
-}
-
-.groupBrands {
-  background: #fff8e7;
-  color: #895709;
+.groupIcon svg {
+  width: 16px;
+  height: 16px;
 }
 
 .panelLinks {
@@ -2138,7 +2292,8 @@
   border-radius: 999px;
   background: var(--green-50);
   color: var(--green-800);
-  font-family: var(--font-mono), ui-monospace, monospace;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   font-size: 0.66rem;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -2153,3 +2308,14 @@
   box-shadow: 0 0 0 3px var(--green-200);
 }
 
+
+/* Small phones: a tighter header so the logo and button both fit. */
+@media (max-width: 420px) {
+  .navInner {
+    gap: 0.75rem;
+  }
+  .navActions .btnPrimary {
+    padding: 0.6rem 0.85rem;
+    font-size: 0.85rem;
+  }
+}

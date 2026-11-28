@@ -484,68 +484,146 @@
 
 /* ---------------------------------------------------------------- restock */
 
+/* A phone lock screen: the wallpaper runs under the status bar, which goes
+   see-through and white while the lock is showing. */
+.lockStatus {
+  z-index: 2;
+  color: #ffffff;
+}
+
+.lockStatus i {
+  background: #ffffff;
+}
+
 .lock {
-  height: calc(100% - 30px);
-  padding: 1rem 0.7rem;
-  background: linear-gradient(180deg, #2b3a2a 0%, #13301a 100%);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 38px 0.6rem 0;
+  /* Lagos at dusk: night sky at the top warming to a low sun. */
+  background:
+    radial-gradient(120% 55% at 50% 108%, rgba(255, 176, 92, 0.95) 0%, rgba(240, 120, 98, 0.7) 32%, transparent 70%),
+    radial-gradient(80% 40% at 0% 60%, rgba(146, 92, 182, 0.55) 0%, transparent 70%),
+    radial-gradient(70% 35% at 100% 45%, rgba(66, 104, 190, 0.5) 0%, transparent 70%),
+    linear-gradient(180deg, #121a3a 0%, #2a2a5e 40%, #6b4a8a 72%, #c9708a 100%);
   color: #ffffff;
   text-align: center;
 }
 
-.lockTime {
-  font-size: 2.6rem;
-  font-weight: 300;
-  letter-spacing: -0.03em;
-  line-height: 1;
+.lockPadlock {
+  width: 12px;
+  height: 12px;
+  opacity: 0.9;
 }
 
 .lockDate {
-  font-size: 0.72rem;
-  opacity: 0.8;
-  margin: 0.3rem 0 1.2rem;
+  margin-top: 0.35rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  opacity: 0.85;
 }
 
+.lockTime {
+  margin-bottom: 1.1rem;
+  font-size: 3.6rem;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  opacity: 0.95;
+}
+
+/* Frosted glass, as phone notifications are. */
 .notif {
   position: relative;
   display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  padding: 0.6rem 0.7rem;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.92);
+  align-items: flex-start;
+  gap: 0.55rem;
+  width: 100%;
+  padding: 0.6rem 0.65rem;
+  border-radius: 16px;
+  background: rgba(245, 245, 250, 0.62);
+  backdrop-filter: blur(18px) saturate(1.6);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  box-shadow: 0 8px 24px -12px rgba(10, 10, 30, 0.45);
   color: #141714;
   text-align: left;
-  font-size: 0.72rem;
-  line-height: 1.4;
+  font-size: 0.7rem;
+  line-height: 1.35;
   overflow: hidden;
+}
+
+.notifIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--green-700);
+  color: #ffffff;
+}
+
+.notifIcon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.notifBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
 }
 
 .notifHead {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 0.35rem;
-  font-size: 0.66rem;
+  font-size: 0.74rem;
 }
 
 .notifHead small {
   margin-left: auto;
-  color: #7d8a7a;
+  color: rgba(20, 23, 20, 0.55);
+  font-size: 0.62rem;
 }
 
-.notifIcon {
+.lockDock {
+  position: absolute;
+  left: 1.4rem;
+  right: 1.4rem;
+  bottom: 1.4rem;
+  display: flex;
+  justify-content: space-between;
+}
+
+.lockBtn {
   display: grid;
   place-items: center;
-  width: 16px;
-  height: 16px;
-  border-radius: 4px;
-  background: var(--green-700);
-  color: #ffffff;
-  font-size: 0.56rem;
-  font-weight: 800;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(20, 20, 40, 0.3);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
-.notifTitle {
-  font-size: 0.76rem;
+.lockBtn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.homeBar {
+  position: absolute;
+  left: 50%;
+  bottom: 0.45rem;
+  width: 96px;
+  height: 4px;
+  border-radius: 4px;
+  background: #ffffff;
+  transform: translateX(-50%);
 }
 
 .app {

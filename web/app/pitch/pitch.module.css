@@ -23,17 +23,19 @@
 
 /* ── Type ──────────────────────────────────────────────────────────── */
 
+/* Section labels: plain words in deep green, sentence case. The pitch
+   numbers its sections because it is read in order. */
 .tag,
 .kicker,
 .kickerInverse {
   display: inline-block;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.66rem;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.95rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--action-subtle-text);
-  margin-bottom: 0.9rem;
+  letter-spacing: -0.005em;
+  color: var(--green-800);
+  margin-bottom: 0.8rem;
 }
 
 .kickerInverse {
@@ -117,7 +119,7 @@
 }
 
 .money {
-  font-family: var(--font-mono), ui-monospace, monospace;
+  font-family: var(--font-sans), system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   color: var(--text-money);
 }
@@ -270,7 +272,8 @@
 }
 
 .wantedLabel {
-  font-family: var(--font-mono), ui-monospace, monospace;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   font-size: 0.64rem;
   font-weight: 600;
   letter-spacing: 0.14em;
@@ -325,7 +328,8 @@
 }
 
 .steps li::marker {
-  font-family: var(--font-mono), ui-monospace, monospace;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   font-weight: 600;
   color: var(--brand-strong);
 }
@@ -345,7 +349,8 @@
 
 .agentTag {
   display: inline-block;
-  font-family: var(--font-mono), ui-monospace, monospace;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   font-size: 0.66rem;
   font-weight: 600;
   letter-spacing: 0.14em;
@@ -381,7 +386,8 @@
 }
 
 .table th {
-  font-family: var(--font-mono), ui-monospace, monospace;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   font-size: 0.66rem;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -577,7 +583,8 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-family: var(--font-mono), ui-monospace, monospace;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   font-size: 0.72rem;
   font-weight: 600;
   background: var(--action-subtle);
@@ -585,7 +592,8 @@
 }
 
 .flowWho {
-  font-family: var(--font-mono), ui-monospace, monospace;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   font-size: 0.66rem;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -603,7 +611,8 @@
 
 .proofTag {
   display: inline-block;
-  font-family: var(--font-mono), ui-monospace, monospace;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   font-size: 0.66rem;
   font-weight: 600;
   letter-spacing: 0.14em;
@@ -753,4 +762,122 @@
 
 .btnGhost:hover {
   border-color: var(--border-strong);
+}
+
+/* ── Landing-page panel treatment ──────────────────────────────────────
+   Brings the pitch in line with the home page: cards are tinted panels
+   grouped by colour, not white boxes with borders. These rules come last
+   on purpose, so they win over the older card styles above. */
+
+.card {
+  border: 0;
+  border-radius: 18px;
+  padding: clamp(1.3rem, 2.5vw, 1.75rem);
+  background: var(--tint-green);
+}
+
+.grid2 > .card:nth-child(3n + 2),
+.grid3 > .card:nth-child(3n + 2),
+.grid4 > .card:nth-child(3n + 2) {
+  background: var(--tint-sky);
+}
+
+.grid2 > .card:nth-child(3n + 3),
+.grid3 > .card:nth-child(3n + 3),
+.grid4 > .card:nth-child(3n + 3) {
+  background: var(--tint-sand);
+}
+
+/* On the green band, tints would vanish: white panels instead. */
+.band .card,
+.band .card:nth-child(n) {
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+/* The honest limits keep their warning look. */
+.card.cardLimit,
+.card.cardLimit:nth-child(n) {
+  background: var(--warning-50);
+  box-shadow: inset 0 0 0 1.5px var(--warning-100);
+}
+
+/* Inverse check list: plain rows with hairlines, not boxes. */
+.ticks li {
+  padding: 1rem 0 1rem 2.25rem;
+  border: 0;
+  border-top: 1px solid var(--border-on-inverse);
+  border-radius: 0;
+  background: none;
+  color: var(--text-on-inverse-soft);
+}
+
+.ticks li::before {
+  content: "";
+  left: 0;
+  top: 1.1rem;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent-on-inverse)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5 10 17l9-10' fill='none' stroke='%23202021' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 12px no-repeat;
+}
+
+.flow li {
+  border: 0;
+  border-radius: 14px;
+  background: var(--bg-raised);
+}
+
+.status {
+  border: 0;
+  border-radius: 18px;
+  background: var(--bg-raised);
+}
+
+/* Small labels in sentence case, like the rest of the site: no capitals,
+   no letter-spacing. */
+.wantedLabel,
+.agentTag,
+.flowWho,
+.proofTag,
+.table th {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+/* Phones: each table row becomes a stacked card. The first cell is the
+   row's title; the others carry their column name from data-label. */
+@media (max-width: 640px) {
+  .table thead {
+    display: none;
+  }
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+    width: 100%;
+  }
+  .table tr {
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .table td {
+    padding: 0.2rem 0;
+    border: 0;
+  }
+  .table td:first-child {
+    padding-bottom: 0.4rem;
+  }
+  .table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 650;
+    color: var(--text-tertiary);
+  }
 }

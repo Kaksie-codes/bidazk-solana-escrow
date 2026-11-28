@@ -63,7 +63,8 @@
 }
 
 .price {
-  font-family: var(--font-mono), ui-monospace, monospace;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   font-size: 0.78rem;
 }
 

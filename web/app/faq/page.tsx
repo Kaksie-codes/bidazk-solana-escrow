@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import SiteHeader from "../site-header";
+import SiteFooter from "../site-footer";
 import Faq from "../faq-list";
 import styles from "../how-it-works/how.module.css";
+import SectionLabel from "../section-label";
 
 export const metadata: Metadata = {
   title: "Questions | Bidazk",
@@ -29,7 +31,7 @@ export default async function FaqPage({
       <SiteHeader current="faq" />
       <main>
         <section className={`${styles.inner} ${styles.hero}`}>
-          <span className={styles.tag}>Questions</span>
+          <SectionLabel icon="question" tone="sky" block>Questions</SectionLabel>
           <h1 className={styles.h1}>
             Everything people ask, <em>answered.</em>
           </h1>
@@ -50,6 +52,7 @@ export default async function FaqPage({
           </p>
         </section>
       </main>
+      <SiteFooter />
     </>
   );
 }

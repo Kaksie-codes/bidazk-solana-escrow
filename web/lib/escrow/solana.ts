@@ -24,6 +24,7 @@ import idl from "./idl.json";
 import { MINT_ADDRESS, PROGRAM_ID, RPC_URL, explorerUrl } from "./config";
 import {
   EscrowRuleError,
+  TxPendingError,
   type CreateDealInput,
   type Deal,
   type DealStatus,
@@ -35,6 +36,44 @@ const PROGRAM = new PublicKey(PROGRAM_ID);
 const MINT = new PublicKey(MINT_ADDRESS);
 const CONFIG = PublicKey.findProgramAddressSync([bytes("config")], PROGRAM)[0];
 const VAULT = PublicKey.findProgramAddressSync([bytes("vault")], PROGRAM)[0];
+
+/* One connection for the whole page. Each new Connection opens its own
+   sockets, and the public devnet RPC limits connections per IP address. */
+let shared: Connection | null = null;
+function rpc(): Connection {
+  return (shared ??= new Connection(RPC_URL, "confirmed"));
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+type Outcome = "ok" | "dropped" | "unknown" | { err: unknown };
+
+/* Waits for a sent transaction by asking for its status over plain HTTP.
+   confirmTransaction listens on a websocket, and when the RPC rate-limits
+   that socket it throws even though the transaction landed, which made the
+   page say "Failed" while the money had moved. Polling the status survives
+   429s: a refused request is simply asked again. */
+async function waitForSignature(conn: Connection, sig: string, lastValidBlockHeight: number): Promise<Outcome> {
+  const giveUpAt = Date.now() + 75_000;
+  for (let i = 0; Date.now() < giveUpAt; i++) {
+    await sleep(i === 0 ? 700 : 2000);
+    try {
+      const status = (await conn.getSignatureStatuses([sig])).value[0];
+      if (status?.err) return { err: status.err };
+      if (status?.confirmationStatus === "confirmed" || status?.confirmationStatus === "finalized") return "ok";
+      /* Past its blockhash's life a transaction can never land. Check the
+         full history once before calling it dropped. */
+      if (!status && i % 3 === 2 && (await conn.getBlockHeight("confirmed")) > lastValidBlockHeight) {
+        const again = (await conn.getSignatureStatuses([sig], { searchTransactionHistory: true })).value[0];
+        if (again?.err) return { err: again.err };
+        return again ? "ok" : "dropped";
+      }
+    } catch {
+      /* Rate-limited or offline for a moment: keep asking. */
+    }
+  }
+  return "unknown";
+}
 
 /* Account sizes, discriminator included (8 + InitSpace in lib.rs). Every
    program-owned account of DEAL_SIZE is a deal. */
@@ -150,9 +189,9 @@ function ruleError(err: unknown): EscrowRuleError | null {
 export type EscrowStats = {
   /* Every deal ever created: the program's own counter. */
   dealsCreated: number;
-  /* dNGN in the vault right now, i.e. held for open deals. */
+  /* Demo Dollars in the vault right now, i.e. held for open deals. */
   heldNow: bigint;
-  /* Deals that reached a final state, and the dNGN they moved. */
+  /* Deals that reached a final state, and the Demo Dollars they moved. */
   settled: number;
   settledVolume: bigint;
   vaultAddress: string;
@@ -160,7 +199,7 @@ export type EscrowStats = {
 
 /* Read-only figures for the landing page, straight from the chain. */
 export async function fetchEscrowStats(): Promise<EscrowStats> {
-  const connection = new Connection(RPC_URL, "confirmed");
+  const connection = rpc();
   const [config, vault, accounts] = await Promise.all([
     connection.getAccountInfo(CONFIG),
     connection.getTokenAccountBalance(VAULT),
@@ -182,7 +221,7 @@ export async function fetchEscrowStats(): Promise<EscrowStats> {
 // ---------------------------------------------------------------- adapter
 
 export function createSolanaEscrow(signers: Keypair[]): EscrowService {
-  const connection = new Connection(RPC_URL, "confirmed");
+  const connection = rpc();
   const byAddress = new Map(signers.map((k) => [k.publicKey.toBase58(), k]));
 
   function signerFor(as: string): Keypair {
@@ -197,24 +236,28 @@ export function createSolanaEscrow(signers: Keypair[]): EscrowService {
     const tx = new Transaction({ feePayer: signer.publicKey, blockhash, lastValidBlockHeight });
     tx.add(...ixs);
     tx.sign(signer);
+    /* Sending runs a simulation first, so a broken rule is refused here and
+       nothing is sent. */
     let sig: string;
     try {
       sig = await connection.sendRawTransaction(tx.serialize());
-      const res = await connection.confirmTransaction(
-        { signature: sig, blockhash, lastValidBlockHeight },
-        "confirmed",
-      );
-      if (res.value.err) {
-        /* The clock can move between simulation and execution, e.g. a
-           deadline passing, so a rule can still fail on-chain. */
-        const logs = (await connection.getTransaction(sig, { maxSupportedTransactionVersion: 0 }))
-          ?.meta?.logMessages;
-        throw Object.assign(new Error(JSON.stringify(res.value.err)), { logs });
-      }
     } catch (err) {
       throw ruleError(err) ?? err;
     }
-    return { id: sig, url: explorerUrl("tx", sig) };
+    const receipt = { id: sig, url: explorerUrl("tx", sig) };
+
+    const outcome = await waitForSignature(connection, sig, lastValidBlockHeight);
+    if (outcome === "ok") return receipt;
+    if (outcome === "unknown") throw new TxPendingError(receipt);
+    if (outcome === "dropped") throw new Error("The network dropped the transaction. Nothing moved.");
+    /* The clock can move between simulation and execution, e.g. a deadline
+       passing, so a rule can still fail on-chain. */
+    const logs = await connection
+      .getTransaction(sig, { maxSupportedTransactionVersion: 0 })
+      .then((t) => t?.meta?.logMessages ?? undefined)
+      .catch(() => undefined);
+    const failed = Object.assign(new Error(JSON.stringify(outcome.err)), { logs });
+    throw ruleError(failed) ?? failed;
   }
 
   function ix(name: string, keys: [PublicKey, boolean, boolean][], args: Uint8Array[] = []) {
@@ -309,6 +352,15 @@ export function createSolanaEscrow(signers: Keypair[]): EscrowService {
           const receipt = await send(input.buyer, [create]);
           return { dealId: id, receipt };
         } catch (err) {
+          /* Sent but unconfirmed: if the deal account exists, it landed.
+             Never retry a sent purchase, or the buyer could pay twice. */
+          if (err instanceof TxPendingError) {
+            const landed = await connection.getAccountInfo(dealPda(id)).catch(() => null);
+            if (landed) return { dealId: id, receipt: err.receipt };
+            throw err;
+          }
+          /* Any other error means ours certainly did not land. Retry only
+             when someone else took this deal number first. */
           if (err instanceof EscrowRuleError || attempt >= 2 || (await nextId()) === id) throw err;
         }
       }
@@ -335,7 +387,7 @@ export function createSolanaEscrow(signers: Keypair[]): EscrowService {
         .slice(-PAGE);
     },
 
-    /* dNGN balance: the vault is itself a token account; a wallet holds dNGN
+    /* Demo Dollar balance: the vault is itself a token account; a wallet holds them
        in its associated token account, which does not exist until funded. */
     async balanceOf(address: string) {
       const account = address === VAULT.toBase58() ? VAULT : ata(new PublicKey(address));
@@ -345,6 +397,18 @@ export function createSolanaEscrow(signers: Keypair[]): EscrowService {
       } catch {
         return BigInt(0);
       }
+    },
+
+    /* One request for several balances. A token account's amount is the u64
+       at byte 64; a missing account means a zero balance. */
+    async balancesOf(addresses: string[]) {
+      const keys = addresses.map((a) => (a === VAULT.toBase58() ? VAULT : ata(new PublicKey(a))));
+      const infos = await connection.getMultipleAccountsInfo(keys);
+      return infos.map((info) =>
+        info && info.data.length >= 72
+          ? new DataView(info.data.buffer, info.data.byteOffset).getBigUint64(64, true)
+          : BigInt(0),
+      );
     },
 
     escrowAddress: () => VAULT.toBase58(),

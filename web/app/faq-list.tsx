@@ -38,7 +38,12 @@ const FAQS: { topic: Topic; q: string; a: string }[] = [
   {
     topic: "buyers",
     q: "Which areas do you cover?",
-    a: "Lagos at launch, with more states following. Your request only goes to shops inside the radius you set, so you are never matched with someone who cannot reach you.",
+    a: "We launch city by city, starting with one and adding more as shops join. Shops inside the distance you set hear about your request first. Shops farther away can still bid, and each offer shows how far away the shop is, so you decide whether the trip is worth it.",
+  },
+  {
+    topic: "buyers",
+    q: "Is there a mobile app?",
+    a: "Not yet. The iOS and Android app is coming soon, for buyers and shops on the same account. Until it launches, everything works on the web: post a request, compare offers, pay into escrow and confirm pickup. You can try that today in the live demo.",
   },
   {
     topic: "shops",
@@ -56,6 +61,11 @@ const FAQS: { topic: Topic; q: string; a: string }[] = [
     a: "Once you mark the item delivered, the buyer's refund path closes. They can only dispute, inside a time limit, and a referee decides. Courier proof of delivery and a handover PIN come next.",
   },
   {
+    topic: "shops",
+    q: "What is coming next for shops?",
+    a: "Escrow payment links for sales you agree in WhatsApp or Instagram chats, ordering on WhatsApp from your store link, a QR code for your counter, the Bidazk app with alerts, an order board and customer list, bulk upload, coupons and influencer links, and verified shops with reviews. None of it is live yet; the full list is on the For shops page.",
+  },
+  {
     topic: "brands",
     q: "What do brands and importers get?",
     a: "Anonymous, aggregated reports on what people asked for, at what budget, where, and whether any shop had it. Unmet demand is the signal sales figures never show, because the sale never happened.",
@@ -68,12 +78,12 @@ const FAQS: { topic: Topic; q: string; a: string }[] = [
   {
     topic: "solana",
     q: "Why does the money sit on Solana?",
-    a: "If Bidazk held the money in a company account, you would have to trust Bidazk. On Solana the money sits in a vault that only public code can move, and that code can only pay that deal's buyer or that deal's shop. Settlement takes about a second and costs a fraction of a naira.",
+    a: "If Bidazk held the money in a company account, you would have to trust Bidazk. On Solana the money sits in a vault that only public code can move, and that code can only pay that deal's buyer or that deal's shop. Settlement takes about a second and costs a fraction of a cent.",
   },
   {
     topic: "solana",
     q: "Do I need a crypto wallet or SOL?",
-    a: "No. Wallets are created behind a normal login, and Solana lets a different account pay a transaction's fee, so Bidazk pays it for you. You only ever see naira.",
+    a: "No. Wallets are created behind a normal login, and Solana lets a different account pay a transaction's fee, so Bidazk pays it for you. You only ever see prices in dollars.",
   },
   {
     topic: "solana",

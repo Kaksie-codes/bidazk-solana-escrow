@@ -2,17 +2,17 @@
    with the bid that won it. The id is what goes on-chain, so the buyer's and
    the seller's phones show the same item from the ledger alone.
 
-   Prices are in naira, at illustrative Nigerian street prices for the item
-   and condition described. Each deal locks Demo Naira (dNGN), our devnet
-   stablecoin worth ₦1 each, so the price is the amount locked: no rate, no
-   conversion. Production holds a real naira stablecoin the same way.
+   Prices are in US dollars, at illustrative street prices for the item and
+   condition described. Each deal locks Demo Dollars (dUSD), our devnet
+   stablecoin worth $1 each, so the price is the amount locked: no rate, no
+   conversion. Production holds USDC the same way.
 
    Photos are CC0 (StockSnap and Wikimedia Commons, found via Openverse),
    cropped to 4:3 and served from /public so no third party sits in the
    render path. Replace with owned photography before any real launch. */
 
-/* dNGN is 1:1 naira. */
-export const NAIRA_PER_TOKEN = 1;
+/* dUSD is 1:1 with the US dollar. */
+export const USD_PER_TOKEN = 1;
 
 export type CatalogItem = {
   id: number;
@@ -20,9 +20,9 @@ export type CatalogItem = {
   wanted: string;
   category: string;
   image: string;
-  /* Naira price of the winning bid. */
-  naira: number;
-  /* What locks on devnet, in dNGN: equal to the naira price. */
+  /* Dollar price of the winning bid. */
+  usd: number;
+  /* What locks on devnet, in dUSD: equal to the dollar price. */
   price: number;
   bidNote: string;
   /* Words a buyer might type. Keyword matching stands in for the AI matcher
@@ -37,8 +37,8 @@ export const CATALOG: readonly CatalogItem[] = [
     wanted: "Clean iPhone 8 Plus, gold or silver, battery above 85%. No Face ID issues.",
     category: "Phones",
     image: "/demo/products/iphone-8-plus.jpg",
-    naira: 230000,
-    price: 230000,
+    usd: 150,
+    price: 150,
     bidNote: "UK used, battery 89%, comes with charger.",
     keywords: ["iphone", "iphone 8", "8 plus", "apple", "phone", "smartphone", "ios"],
   },
@@ -48,8 +48,8 @@ export const CATALOG: readonly CatalogItem[] = [
     wanted: "iPhone X 256GB, silver. Screen must be original, no cracks.",
     category: "Phones",
     image: "/demo/products/iphone-x.jpg",
-    naira: 310000,
-    price: 310000,
+    usd: 200,
+    price: 200,
     bidNote: "Original screen, true tone on. Free screen guard.",
     keywords: ["iphone", "iphone x", "apple", "phone", "smartphone", "ios"],
   },
@@ -59,8 +59,8 @@ export const CATALOG: readonly CatalogItem[] = [
     wanted: "Any solid Android with 128GB and a good camera, under budget.",
     category: "Phones",
     image: "/demo/products/android-phone.jpg",
-    naira: 185000,
-    price: 185000,
+    usd: 120,
+    price: 120,
     bidNote: "Brand new in box, 8GB RAM, 1-year warranty.",
     keywords: ["android", "phone", "smartphone", "samsung", "tecno", "infinix", "mobile"],
   },
@@ -70,8 +70,8 @@ export const CATALOG: readonly CatalogItem[] = [
     wanted: "Camera drone for event shoots. 4K video, at least 2 batteries.",
     category: "Drones",
     image: "/demo/products/drone.jpg",
-    naira: 1200000,
-    price: 1200000,
+    usd: 780,
+    price: 780,
     bidNote: "3 batteries, carry case, 2 spare propeller sets.",
     keywords: ["drone", "dji", "phantom", "camera drone", "quadcopter", "aerial"],
   },
@@ -81,8 +81,8 @@ export const CATALOG: readonly CatalogItem[] = [
     wanted: "Genuine AirPods Pro with noise cancelling. No copies.",
     category: "Audio",
     image: "/demo/products/airpods-pro.jpg",
-    naira: 250000,
-    price: 250000,
+    usd: 160,
+    price: 160,
     bidNote: "Sealed, serial verifiable on Apple's site.",
     keywords: ["airpods", "earbuds", "earphones", "headphones", "apple", "audio", "noise cancelling"],
   },
@@ -92,8 +92,8 @@ export const CATALOG: readonly CatalogItem[] = [
     wanted: "Loud waterproof Bluetooth speaker that can also charge my phone.",
     category: "Audio",
     image: "/demo/products/jbl-speaker.jpg",
-    naira: 150000,
-    price: 150000,
+    usd: 100,
+    price: 100,
     bidNote: "20-hour battery, IPX7 waterproof.",
     keywords: ["speaker", "jbl", "bluetooth speaker", "audio", "music", "sound"],
   },
@@ -103,8 +103,8 @@ export const CATALOG: readonly CatalogItem[] = [
     wanted: "Rugged GPS watch for running, heart-rate tracking, long battery.",
     category: "Wearables",
     image: "/demo/products/smartwatch.jpg",
-    naira: 350000,
-    price: 350000,
+    usd: 230,
+    price: 230,
     bidNote: "Two weeks battery, scratch-resistant glass.",
     keywords: ["watch", "smartwatch", "gps watch", "fitness", "garmin", "wearable"],
   },
@@ -114,8 +114,8 @@ export const CATALOG: readonly CatalogItem[] = [
     wanted: "MacBook Air for work, 256GB SSD, battery cycle count under 300.",
     category: "Laptops",
     image: "/demo/products/macbook.jpg",
-    naira: 900000,
-    price: 900000,
+    usd: 585,
+    price: 585,
     bidNote: "Cycle count 142, no dents, original charger.",
     keywords: ["laptop", "macbook", "mac", "apple", "computer", "notebook"],
   },

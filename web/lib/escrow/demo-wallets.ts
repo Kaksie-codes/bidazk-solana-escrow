@@ -100,7 +100,7 @@ export function loadDemoWallets(freshBuyer = false): DemoWallets {
   };
 }
 
-/* Asks the demo bank for dNGN plus a little SOL for fees. */
+/* Asks the demo bank for Demo Dollars (dUSD) plus a little SOL for fees. */
 export async function fundFromBank(address: string): Promise<void> {
   const res = await fetch("/api/fund", {
     method: "POST",

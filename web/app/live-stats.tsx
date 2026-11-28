@@ -11,11 +11,12 @@ import { useEffect, useState } from "react";
 import { explorerUrl } from "@/lib/escrow/config";
 import { fetchEscrowStats, type EscrowStats } from "@/lib/escrow/solana";
 import styles from "./page.module.css";
+import SectionLabel from "./section-label";
 
 const REFRESH_MS = 15_000;
 
-function naira(n: bigint): string {
-  return `₦${n.toLocaleString("en-NG")}`;
+function usd(n: bigint): string {
+  return `$${n.toLocaleString("en-US")}`;
 }
 
 export default function LiveStats() {
@@ -42,10 +43,10 @@ export default function LiveStats() {
 
   const figures: { value: string; label: string }[] = stats
     ? [
-        { value: stats.dealsCreated.toLocaleString("en-NG"), label: "deals created" },
-        { value: naira(stats.heldNow), label: "held in escrow now" },
-        { value: stats.settled.toLocaleString("en-NG"), label: "deals settled" },
-        { value: naira(stats.settledVolume), label: "paid out through escrow" },
+        { value: stats.dealsCreated.toLocaleString("en-US"), label: "deals created" },
+        { value: usd(stats.heldNow), label: "held in escrow now" },
+        { value: stats.settled.toLocaleString("en-US"), label: "deals settled" },
+        { value: usd(stats.settledVolume), label: "paid out through escrow" },
       ]
     : [];
 
@@ -53,8 +54,7 @@ export default function LiveStats() {
     <section className={styles.liveStats} aria-label="Live escrow figures">
       <div className={`${styles.inner} ${styles.liveStatsInner}`}>
         <div className={styles.liveStatsHead}>
-          <span className={styles.liveDot} />
-          <span className={styles.tag}>Live on Solana devnet</span>
+          <SectionLabel icon="live">Live on Solana devnet</SectionLabel>
           {stats && (
             <a
               className={styles.liveStatsLink}

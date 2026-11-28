@@ -6,7 +6,7 @@
 
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
-import { naira, useLoopClock } from "./use-loop-clock";
+import { usd, useLoopClock } from "./use-loop-clock";
 import d from "./devices.module.css";
 import s from "./product-scenes.module.css";
 
@@ -21,8 +21,10 @@ export default function RestockScene() {
   return (
     <div ref={ref} className={d.phone} aria-label="A restock alert shows unmet demand nearby; the shop adds stock">
       <div className={d.phoneScreen}>
-        <div className={d.statusBar}>
-          <span>08:15</span>
+        {/* On the lock screen the bar is see-through, white on the wallpaper,
+            with the carrier where the time usually sits. */}
+        <div className={`${d.statusBar} ${!opened ? s.lockStatus : ""}`}>
+          <span>{opened ? "08:15" : "MTN NG"}</span>
           <span className={d.notch} />
           <span className={d.bars}>
             <i />
@@ -38,10 +40,18 @@ export default function RestockScene() {
               className={s.lock}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0, scale: 0.98 }}
+              exit={{ opacity: 0, scale: 1.04 }}
+              transition={{ duration: 0.3 }}
             >
-              <div className={s.lockTime}>08:15</div>
-              <div className={s.lockDate}>Saturday, 28 November</div>
+              <svg className={s.lockPadlock} viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  fillRule="evenodd"
+                  d="M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h1Zm2 0h6V7a3 3 0 0 0-6 0v3Z"
+                />
+              </svg>
+              <div className={s.lockDate}>Saturday 28 November</div>
+              <div className={s.lockTime}>8:15</div>
               <AnimatePresence>
                 {t >= T.notify && (
                   <motion.div
@@ -50,17 +60,44 @@ export default function RestockScene() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     transition={{ type: "spring", stiffness: 260, damping: 22 }}
                   >
-                    <span className={s.notifHead}>
-                      <span className={s.notifIcon}>B</span>
-                      <b>Bidazk</b>
-                      <small>now</small>
+                    <span className={s.notifIcon}>
+                      <svg viewBox="0 0 64 64" aria-hidden="true">
+                        <path
+                          fill="currentColor"
+                          fillRule="evenodd"
+                          d="M10 6H54Q58 6 58 10V20A6.5 6.5 0 0 1 45 20A6.5 6.5 0 0 1 32 20A6.5 6.5 0 0 1 19 20A6.5 6.5 0 0 1 6 20V10Q6 6 10 6ZM9 30H14V58H9ZM50 30H55V58H50ZM14 44H50V50H14Z"
+                        />
+                      </svg>
                     </span>
-                    <b className={s.notifTitle}>Restock alert</b>
-                    <span>23 people near Yaba asked for AirPods Pro this week. You have 0.</span>
+                    <span className={s.notifBody}>
+                      <span className={s.notifHead}>
+                        <b>Restock alert</b>
+                        <small>now</small>
+                      </span>
+                      <span>23 people near Yaba asked for AirPods Pro this week. You have 0.</span>
+                    </span>
                     {t >= T.tapNotif && t < T.tapNotif + 450 && <span className={d.tap} style={{ left: "50%", top: "50%" }} />}
                   </motion.div>
                 )}
               </AnimatePresence>
+
+              <div className={s.lockDock} aria-hidden="true">
+                <span className={s.lockBtn}>
+                  <svg viewBox="0 0 24 24">
+                    <path fill="currentColor" d="M8 2h8v4l-2 3v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V9L8 6V2Zm4 9a1 1 0 0 0-1 1v2a1 1 0 0 0 2 0v-2a1 1 0 0 0-1-1Z" />
+                  </svg>
+                </span>
+                <span className={s.lockBtn}>
+                  <svg viewBox="0 0 24 24">
+                    <path
+                      fill="currentColor"
+                      fillRule="evenodd"
+                      d="M9 4h6l1.5 2H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3.5L9 4Zm3 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z"
+                    />
+                  </svg>
+                </span>
+              </div>
+              <span className={s.homeBar} aria-hidden="true" />
             </motion.div>
           ) : (
             <motion.div
@@ -92,7 +129,7 @@ export default function RestockScene() {
                   <small>shops had it</small>
                 </div>
                 <div>
-                  <b>{naira(245000)}</b>
+                  <b>{usd(160)}</b>
                   <small>median budget</small>
                 </div>
               </div>

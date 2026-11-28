@@ -8,12 +8,17 @@ export const RPC_URL = process.env.NEXT_PUBLIC_RPC_URL ?? "https://api.devnet.so
 
 export const PROGRAM_ID = "BjJzLDgxscRjh77V11NXFHspBt1HDgRY9nygrCoXqmsJ";
 
-/* Demo Naira (dNGN): our devnet stablecoin, 0 decimals, 1 dNGN = ₦1, so
-   prices need no conversion. On mainnet the same program would hold a real
-   naira stablecoin from a licensed issuer, or USDC. The mint is fixed in the program's
-   config at initialize, so no caller can swap in another token. */
+/* Demo Dollar: our devnet stablecoin, 0 decimals, 1 token = $1, so prices
+   need no conversion. On mainnet the same program holds USDC or another
+   dollar stablecoin. The mint is fixed in the program's config at
+   initialize, so no caller can swap in another token.
+
+   This is the same mint that launched as "Demo Naira (dNGN)": the site now
+   prices in dollars and relabels it, with no redeploy. Its on-chain metadata
+   (what Solana Explorer shows) still carries the old name and symbol until
+   the mint's metadata is updated. */
 export const MINT_ADDRESS = "DMk1YJzjqnJeo7Sppg3tSMqdMeWihYUGwJPVjcYm8UGd";
-export const TOKEN_SYMBOL = "dNGN";
+export const TOKEN_SYMBOL = "dUSD";
 export const TOKEN_DECIMALS = 0;
 
 /* The one shop every demo purchase goes to. Only its public address ships;
@@ -24,7 +29,7 @@ export const SHOP_ADDRESS = "Cdrt7eXUDhm35yVPV31q5dfAVJsVoZQjZEQRyjxsH5Qk";
 /* PUBLIC ON PURPOSE. This devnet key is the arbiter of the demo program and
    nothing else, so visitors can play the referee role. Anyone can read it
    from the bundle; the worst they can do is settle demo disputes paid in
-   worthless dNGN. Production's arbiter is a Bidazk-held key and never ships
+   worthless demo dollars. Production's arbiter is a Bidazk-held key and never ships
    to a browser. Base64 of the 64-byte Solana secret key. */
 export const DEMO_ARBITER_SECRET =
   "YPeqgKeJm0buuDhFr6VdDRNg6j6dzdtHWR61SAuW/oXU0ljeZO+ATHmh8Yx16HyRDDx653RjxYGKldfqhUBpuw==";

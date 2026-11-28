@@ -66,8 +66,24 @@ export interface EscrowService {
   resolve(dealId: bigint, buyerShare: bigint, as: string): Promise<Receipt>;
   listDeals(): Promise<Deal[]>;
   balanceOf(address: string): Promise<bigint>;
+  /* Several balances in one network request, for polling. */
+  balancesOf(addresses: string[]): Promise<bigint[]>;
   /* Where the escrowed funds sit, so a page can show them being held. */
   escrowAddress(): string;
+}
+
+/* Sent, but the network has not said yet whether it landed (a slow or
+   rate-limited RPC). This is NOT a failure: the page should say "still
+   confirming" with the receipt link, let its next refresh show the outcome,
+   and never retry the action, or it could run twice. */
+export class TxPendingError extends Error {
+  readonly receipt: Receipt;
+
+  constructor(receipt: Receipt) {
+    super("Sent. The network has not confirmed it yet.");
+    this.name = "TxPendingError";
+    this.receipt = receipt;
+  }
 }
 
 /* Thrown for rule violations the escrow rejected, as opposed to network or

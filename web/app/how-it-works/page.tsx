@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import SiteHeader from "../site-header";
+import SiteFooter from "../site-footer";
 import styles from "./how.module.css";
+import SectionLabel from "../section-label";
 
 export const metadata: Metadata = {
   title: "How Bidazk escrow works | Bidazk",
@@ -13,7 +15,7 @@ const flow = [
   {
     n: "01",
     title: "Buyer posts what they want",
-    body: "“iPhone 13, 128GB, clean, under ₦520,000, delivered in Uyo within 3 days.” No browsing, no haggling in DMs.",
+    body: "“iPhone 13, 128GB, clean, under $340, delivered within 3 days.” No browsing, no haggling in DMs.",
   },
   {
     n: "02",
@@ -87,7 +89,7 @@ export default function HowItWorksPage() {
       <SiteHeader current="how" />
       <main>
         <section className={`${styles.inner} ${styles.hero}`}>
-          <span className={styles.tag}>How Bidazk works</span>
+          <SectionLabel icon="route" block>How Bidazk works</SectionLabel>
           <h1 className={styles.h1}>
             Buyers fear paying first. Sellers fear delivering first.{" "}
             <em>Escrow ends the standoff.</em>
@@ -110,10 +112,11 @@ export default function HowItWorksPage() {
 
         <section className={`${styles.inner} ${styles.section}`}>
           <h2 className={styles.h2}>From request to paid, in four steps</h2>
+          {/* A real sequence: numbered stops on one line, in one panel. */}
           <ol className={styles.flow}>
-            {flow.map((f) => (
+            {flow.map((f, i) => (
               <li key={f.n} className={styles.flowItem}>
-                <span className={styles.flowN}>{f.n}</span>
+                <span className={styles.flowN}>{i + 1}</span>
                 <h3 className={styles.h3}>{f.title}</h3>
                 <p className={styles.body}>{f.body}</p>
               </li>
@@ -128,15 +131,47 @@ export default function HowItWorksPage() {
               Every deal is in exactly one of these states. Each arrow is a
               rule the program enforces, not a promise we make.
             </p>
-            <ol className={styles.states}>
-              {states.map((s, i) => (
-                <li key={s.name} className={styles.stateItem}>
-                  <span className={styles.stateIndex}>{i + 1}</span>
-                  <strong>{s.name}</strong>
-                  <span>{s.note}</span>
-                </li>
-              ))}
-            </ol>
+
+            {/* State diagram. Desktop places each piece on a grid; on phones
+                it reads top to bottom in source order. */}
+            <div className={styles.machine}>
+              <div className={`${styles.state} ${styles.sHeld}`}>
+                <strong>{states[0].name}</strong>
+                <span>{states[0].note}</span>
+              </div>
+              <div className={`${styles.edge} ${styles.eDeliver}`}>
+                <span>Seller marks delivery</span>
+                <i className={styles.arrowRight} aria-hidden="true" />
+              </div>
+              <div className={`${styles.state} ${styles.sInspect}`}>
+                <strong>{states[1].name}</strong>
+                <span>{states[1].note}</span>
+              </div>
+              <div className={`${styles.edge} ${styles.eConfirm}`}>
+                <span>Buyer confirms, or the window closes</span>
+                <i className={styles.arrowRight} aria-hidden="true" />
+              </div>
+              <div className={`${styles.edge} ${styles.edgeDown} ${styles.eDispute}`}>
+                <i className={styles.arrowDown} aria-hidden="true" />
+                <span>Buyer disputes</span>
+              </div>
+              <div className={`${styles.state} ${styles.sDisputed}`}>
+                <strong>{states[2].name}</strong>
+                <span>{states[2].note}</span>
+              </div>
+              <div className={`${styles.edge} ${styles.eSplit}`}>
+                <span>Referee splits</span>
+                <i className={styles.arrowRight} aria-hidden="true" />
+              </div>
+              <div className={`${styles.state} ${styles.sSettled}`}>
+                <strong>{states[3].name}</strong>
+                <span>{states[3].note}</span>
+              </div>
+            </div>
+            <p className={styles.machineNote}>
+              Two shortcuts also end in Settled, both refunding the buyer: the
+              seller cancels, or the delivery deadline passes.
+            </p>
           </div>
         </section>
 
@@ -144,20 +179,31 @@ export default function HowItWorksPage() {
           <h2 className={styles.h2}>What happens when something goes wrong</h2>
           <p className={`${styles.body} ${styles.sectionLede}`}>
             Escrow is only as good as its edge cases. These are the ones that
-            break trust in Nigerian online trade, and how each one ends.
+            break trust when strangers trade online, and how each one ends.
           </p>
-          <div className={styles.cases}>
-            {protections.map((p) => (
-              <article key={p.who} className={styles.case}>
-                <span
-                  className={`${styles.side} ${p.side.startsWith("Buyer") ? styles.sideBuyer : styles.sideSeller}`}
-                >
-                  {p.side}
-                </span>
-                <h3 className={styles.h3}>{p.who}</h3>
-                <p className={styles.body}>{p.what}</p>
-              </article>
-            ))}
+          <div className={styles.sides}>
+            <div className={`${styles.sidePanel} ${styles.tintGreen}`}>
+              <SectionLabel icon="buyers" block>When the buyer needs protecting</SectionLabel>
+              <ul className={styles.caseList}>
+                {protections.filter((p) => p.side.startsWith("Buyer")).map((p) => (
+                  <li key={p.who}>
+                    <h3 className={styles.caseTitle}>{p.who}</h3>
+                    <p className={styles.body}>{p.what}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className={`${styles.sidePanel} ${styles.tintSky}`}>
+              <SectionLabel icon="shops" tone="sky" block>When the seller needs protecting</SectionLabel>
+              <ul className={styles.caseList}>
+                {protections.filter((p) => p.side.startsWith("Seller")).map((p) => (
+                  <li key={p.who}>
+                    <h3 className={styles.caseTitle}>{p.who}</h3>
+                    <p className={styles.body}>{p.what}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </section>
 
@@ -168,7 +214,7 @@ export default function HowItWorksPage() {
               If Bidazk held the money in a company account, you would have to
               trust Bidazk. On Solana, you only have to trust the rules, and
               anyone can read them. Settlement takes under a second and costs a
-              fraction of a naira, so escrow fits even a ₦5,000 purchase.
+              fraction of a cent, so escrow fits even a $5 purchase.
             </p>
             <ul className={styles.guarantees}>
               {guarantees.map((g) => (
@@ -181,22 +227,26 @@ export default function HowItWorksPage() {
         <section className={`${styles.inner} ${styles.section}`}>
           <h2 className={styles.h2}>Built today, and next</h2>
           <div className={styles.roadmap}>
-            <div className={styles.road}>
-              <span className={styles.roadTag}>Live on Solana devnet</span>
+            <div className={`${styles.road} ${styles.tintGreen}`}>
+              <SectionLabel icon="live" block>Live on Solana devnet</SectionLabel>
               <ul>
                 <li>Escrow program (Anchor): hold, deliver, confirm, dispute, refund, cancel, referee split</li>
                 <li>Automatic release and refund on timers</li>
                 <li>36 automated tests covering every rule above, including payouts that try to go to the wrong wallet</li>
-                <li>Demo Naira (dNGN), a devnet stablecoin, and this live demo</li>
+                <li>Demo Dollar (dUSD), a devnet stablecoin, and this live demo</li>
               </ul>
             </div>
-            <div className={styles.road}>
-              <span className={styles.roadTag}>Next</span>
+            <div className={`${styles.road} ${styles.tintSand}`}>
+              <SectionLabel icon="planned" tone="sand" block>Next</SectionLabel>
               <ul>
-                <li>Settlement in a naira stablecoin from a licensed issuer, with USDC for diaspora buyers</li>
+                <li>Settlement in USDC, the dollar stablecoin, with licensed partners converting local money in and out, so people abroad can pay for goods for family at home, held in escrow until delivery is confirmed</li>
                 <li>Delivery PIN: the rider collects a code at handover as proof of delivery</li>
                 <li>Buyer requests and seller bids feeding straight into escrow</li>
                 <li>Phantom and Solana Mobile wallet sign-in, so people use their own keys</li><li>Solana Pay QR codes for in-store Scan-to-Pay into escrow</li>
+                <li>Escrow payment links, so a sale agreed in a WhatsApp or Instagram chat is paid into escrow too</li>
+                <li>A “Pay with Bidazk escrow” button any online shop can add to its own website</li>
+                <li>Verified shops, and reviews only buyers with a completed escrow deal can leave</li>
+                <li>Requests posted by AI shopping assistants on a person's behalf, with shops bidding as usual</li>
               </ul>
             </div>
           </div>
@@ -213,6 +263,7 @@ export default function HowItWorksPage() {
           </Link>
         </section>
       </main>
+      <SiteFooter />
     </>
   );
 }

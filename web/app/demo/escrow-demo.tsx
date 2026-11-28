@@ -13,11 +13,12 @@ import { TOKEN_DECIMALS, TOKEN_SYMBOL, explorerUrl } from "@/lib/escrow/config";
 import {
   EscrowRuleError,
   TERMINAL_STATUSES,
+  TxPendingError,
   type Deal,
   type DealStatus,
   type Receipt,
 } from "@/lib/escrow/types";
-import { NAIRA_PER_TOKEN, catalogItem, type CatalogItem } from "./catalog";
+import { USD_PER_TOKEN, catalogItem, type CatalogItem } from "./catalog";
 import SearchPanel, { requestKey, type SearchRequest } from "./search";
 import { bidsFor, LIVE_SHOP_NAME } from "./shops";
 import styles from "./demo.module.css";
@@ -26,8 +27,14 @@ import styles from "./demo.module.css";
    real deadline; buttons that depend on it unlock this much later, so the
    page never offers an action the ledger will still refuse. */
 const LEDGER_SLACK = 6;
-const POLL_MS = 5000;
+/* Every open page reads the ledger on this beat. The public devnet RPC
+   limits requests per IP, and a room of phones on one Wi-Fi shares an IP,
+   so keep it gentle: hidden tabs pause, and failures back off. */
+const POLL_MS = 8000;
+const POLL_MAX_MS = 60000;
 const ROLE_KEY = "bidazk-demo-role-v1";
+/* Same key demo-wallets.ts stores the buyer's wallet under. */
+const BUYER_WALLET_KEY = "bidazk-sol-demo-buyer-v1";
 
 const TIMERS = {
   fast: { label: "Fast demo: deliver in 3 min, inspect for 2", delivery: 180, inspection: 120 },
@@ -61,17 +68,17 @@ const UNIT = BigInt(10) ** BigInt(TOKEN_DECIMALS);
 function formatAmount(minor: bigint): string {
   const whole = minor / UNIT;
   const cents = ((minor % UNIT) * BigInt(100)) / UNIT;
-  return `${whole.toLocaleString("en-NG")}${cents ? `.${cents.toString().padStart(2, "0")}` : ""}`;
+  return `${whole.toLocaleString("en-US")}${cents ? `.${cents.toString().padStart(2, "0")}` : ""}`;
 }
 
-/* Naira first, dNGN in brackets. dNGN is 1:1 naira, so the two figures
+/* Dollars first, dUSD in brackets. dUSD is 1:1 with the dollar, so the two figures
    match: the bracket shows what actually moved on-chain. */
-function naira(minor: bigint): string {
-  return `₦${((minor * BigInt(NAIRA_PER_TOKEN)) / UNIT).toLocaleString("en-NG")}`;
+function usd(minor: bigint): string {
+  return `$${((minor * BigInt(USD_PER_TOKEN)) / UNIT).toLocaleString("en-US")}`;
 }
 
 function money(minor: bigint): string {
-  return `${naira(minor)} (${formatAmount(minor)} ${TOKEN_SYMBOL})`;
+  return `${usd(minor)} (${formatAmount(minor)} ${TOKEN_SYMBOL})`;
 }
 
 function formatClock(secs: number): string {
@@ -81,7 +88,7 @@ function formatClock(secs: number): string {
 }
 
 function formatTime(unixSecs: number): string {
-  return new Date(unixSecs * 1000).toLocaleTimeString("en-NG", { hour12: false });
+  return new Date(unixSecs * 1000).toLocaleTimeString("en-US", { hour12: false });
 }
 
 function short(address: string): string {
@@ -106,6 +113,8 @@ function describeFailure(err: unknown): string {
   }
   return "The network did not accept that. Wait a few seconds and try again.";
 }
+
+const PENDING_TEXT = "Sent. Devnet is slow to confirm it right now; this page updates by itself when it lands. Do not press it again.";
 
 function readLocal(key: string): string | null {
   try {
@@ -171,10 +180,8 @@ function urlFor(view: View, shop?: string | null, search?: SearchRequest | null)
 /* Reads only. Kept outside the component so effects can call it without
    setting state synchronously. */
 async function fetchSnapshot(w: DemoWallets): Promise<Snapshot> {
-  const [buyer, seller, escrow, all] = await Promise.all([
-    w.escrow.balanceOf(w.buyer),
-    w.escrow.balanceOf(w.seller),
-    w.escrow.balanceOf(w.escrow.escrowAddress()),
+  const [[buyer, seller, escrow], all] = await Promise.all([
+    w.escrow.balancesOf([w.buyer, w.seller, w.escrow.escrowAddress()]),
     w.escrow.listDeals(),
   ]);
   return {
@@ -232,12 +239,15 @@ export default function EscrowDemo() {
     [addLog],
   );
 
+  /* True when the ledger answered, so polling can back off when it does not. */
   const refresh = useCallback(
-    async (w: DemoWallets) => {
+    async (w: DemoWallets): Promise<boolean> => {
       try {
         apply(await fetchSnapshot(w), w);
+        return true;
       } catch {
-        setProblem("Cannot reach Solana devnet right now. Retrying…");
+        setProblem("Solana devnet is busy right now. Retrying…");
+        return false;
       }
     },
     [apply],
@@ -249,19 +259,37 @@ export default function EscrowDemo() {
   useEffect(() => {
     let alive = true;
     const imported = importShopKeyFromUrl();
+    /* A returning visitor already has a wallet. If the ledger is slow to
+       answer, keep them on their screen rather than sending them back to
+       "Get your test wallets". */
+    const returning = readLocal(BUYER_WALLET_KEY) !== null;
     const w = loadDemoWallets();
     const storedRole = readLocal(ROLE_KEY) === "selling" ? "selling" : "buying";
 
-    fetchSnapshot(w)
+    /* A few tries with growing gaps: one refused request should not decide
+       what the visitor sees. */
+    const firstLoad = async () => {
+      for (let i = 0; ; i++) {
+        try {
+          return await fetchSnapshot(w);
+        } catch (err) {
+          if (i >= 3) throw err;
+          await new Promise((r) => setTimeout(r, 1500 * 2 ** i));
+        }
+      }
+    };
+
+    firstLoad()
       .then((s) => {
         if (!alive) return;
         apply(s, w);
-        setPhase(s.balances.buyer > BigInt(0) ? "ready" : "unfunded");
+        /* The presenter's browser runs the shop; it needs no buyer money. */
+        setPhase(s.balances.buyer > BigInt(0) || w.isShop ? "ready" : "unfunded");
       })
       .catch(() => {
         if (!alive) return;
-        setProblem("Cannot reach Solana devnet right now. Try again in a moment.");
-        setPhase("unfunded");
+        setProblem("Solana devnet is busy right now. This page keeps retrying.");
+        setPhase(returning || w.isShop ? "ready" : "unfunded");
       })
       .finally(() => {
         if (!alive) return;
@@ -294,10 +322,34 @@ export default function EscrowDemo() {
     return () => clearInterval(t);
   }, []);
 
+  /* Read the ledger on a gentle beat: skip while the tab is hidden, and
+     double the gap after each failure (up to a minute) so a rate-limited
+     room recovers instead of making it worse. */
   useEffect(() => {
     if (!wallets || phase !== "ready") return;
-    const t = setInterval(() => refresh(wallets), POLL_MS);
-    return () => clearInterval(t);
+    let gap = POLL_MS;
+    let t: ReturnType<typeof setTimeout>;
+    let alive = true;
+    const tick = async () => {
+      if (!document.hidden) {
+        const ok = await refresh(wallets);
+        gap = ok ? POLL_MS : Math.min(gap * 2, POLL_MAX_MS);
+      }
+      if (alive) t = setTimeout(tick, gap);
+    };
+    t = setTimeout(tick, gap);
+    const onShow = () => {
+      if (!document.hidden) {
+        clearTimeout(t);
+        tick();
+      }
+    };
+    document.addEventListener("visibilitychange", onShow);
+    return () => {
+      alive = false;
+      clearTimeout(t);
+      document.removeEventListener("visibilitychange", onShow);
+    };
   }, [wallets, phase, refresh]);
 
   /* replace: swap the current history entry instead of adding one, so Back
@@ -321,7 +373,7 @@ export default function EscrowDemo() {
     try {
       await fundFromBank(wallets.buyer);
       await refresh(wallets);
-      addLog({ text: "Created your buyer wallet. The demo bank sent it ₦10,000,000 in Demo Naira (dNGN) and a little devnet SOL for fees.", tone: "ok" });
+      addLog({ text: "Created your buyer wallet. The demo bank sent it $10,000 in Demo Dollars (dUSD) and a little devnet SOL for fees.", tone: "ok" });
       setPhase("ready");
     } catch (err) {
       setProblem(err instanceof Error ? err.message : String(err));
@@ -349,7 +401,8 @@ export default function EscrowDemo() {
       const receipt = await action();
       addLog({ text: success, tone: "ok", receipt });
     } catch (err) {
-      addLog({ text: `Failed: ${describeFailure(err)}`, tone: "error" });
+      if (err instanceof TxPendingError) addLog({ text: PENDING_TEXT, tone: "news", receipt: err.receipt });
+      else addLog({ text: `Failed: ${describeFailure(err)}`, tone: "error" });
     } finally {
       await refresh(wallets);
       setBusy(null);
@@ -364,6 +417,10 @@ export default function EscrowDemo() {
       const receipt = await action();
       addLog({ text: `${what}: it went through. That should not happen.`, tone: "error", receipt });
     } catch (err) {
+      if (err instanceof TxPendingError) {
+        addLog({ text: `${what}: sent, waiting for the ledger's answer. Check the link.`, tone: "news", receipt: err.receipt });
+        return;
+      }
       addLog({ text: `${what}: blocked. ${describeFailure(err)}`, tone: "blocked" });
     } finally {
       await refresh(wallets);
@@ -394,7 +451,8 @@ export default function EscrowDemo() {
       await refresh(wallets);
       go({ kind: "order", id: dealId.toString() }, true);
     } catch (err) {
-      addLog({ text: `Failed: ${describeFailure(err)}`, tone: "error" });
+      if (err instanceof TxPendingError) addLog({ text: PENDING_TEXT, tone: "news", receipt: err.receipt });
+      else addLog({ text: `Failed: ${describeFailure(err)}`, tone: "error" });
       await refresh(wallets);
     } finally {
       setBusy(null);
@@ -413,7 +471,7 @@ export default function EscrowDemo() {
           <h2 className={styles.h2}>Get your test wallets</h2>
           <p className={styles.body}>
             One tap gives this phone a Solana buyer wallet holding
-            ₦10,000,000 in Demo Naira, a devnet stablecoin. No app, no
+            $10,000 in Demo Dollars, a devnet stablecoin. No app, no
             sign-up, no real money.
           </p>
           <button className={styles.btnPrimary} onClick={fund} disabled={phase === "funding"}>
@@ -547,8 +605,8 @@ export default function EscrowDemo() {
                 <h2 className={styles.detailName}>{item.name}</h2>
                 <p className={styles.bidNote}>{item.bidNote}</p>
                 <span className={styles.detailPrice}>
-                  ₦{item.naira.toLocaleString("en-NG")}{" "}
-                  <span className={styles.xlm}>({item.price.toLocaleString("en-NG")} {TOKEN_SYMBOL})</span>
+                  ${item.usd.toLocaleString("en-US")}{" "}
+                  <span className={styles.xlm}>({item.price.toLocaleString("en-US")} {TOKEN_SYMBOL})</span>
                 </span>
               </div>
 
@@ -563,7 +621,7 @@ export default function EscrowDemo() {
                         <span>
                           {b.shop} <span className={styles.bidMeta}>· {b.area} · {b.km} km · {b.rating}★</span>
                         </span>
-                        <span className={styles.otherPrice}>₦{b.naira.toLocaleString("en-NG")}</span>
+                        <span className={styles.otherPrice}>${b.usd.toLocaleString("en-US")}</span>
                       </li>
                     ))}
                 </ul>
@@ -571,7 +629,7 @@ export default function EscrowDemo() {
               </div>
 
               <ol className={styles.explain}>
-                <li>Your ₦{item.naira.toLocaleString("en-NG")} ({item.price.toLocaleString("en-NG")} {TOKEN_SYMBOL}) goes into the escrow program&apos;s vault on Solana, not to the shop.</li>
+                <li>Your ${item.usd.toLocaleString("en-US")} ({item.price.toLocaleString("en-US")} {TOKEN_SYMBOL}) goes into the escrow program&apos;s vault on Solana, not to the shop.</li>
                 <li>The shop has {formatClock(TIMERS[timers].delivery)} to deliver, or you can take a full refund.</li>
                 <li>Once delivered you have {formatClock(TIMERS[timers].inspection)} to confirm or dispute. Silence pays the shop.</li>
               </ol>
@@ -599,7 +657,7 @@ export default function EscrowDemo() {
                 </div>
               ) : (
                 <button className={`${styles.btnPrimary} ${styles.btnBig}`} onClick={() => acceptBid(item)} disabled={!!busy}>
-                  {busy === `buy:${item.id}` ? "Locking payment in escrow…" : `Accept bid & pay ₦${item.naira.toLocaleString("en-NG")} into escrow`}
+                  {busy === `buy:${item.id}` ? "Locking payment in escrow…" : `Accept bid & pay $${item.usd.toLocaleString("en-US")} into escrow`}
                 </button>
               )}
             </div>
@@ -691,11 +749,11 @@ export default function EscrowDemo() {
       )}
 
       <p className={styles.currencyNote}>
-        <strong>Prices are in naira.</strong> Each deal locks Demo Naira
-        (dNGN), our devnet stablecoin worth ₦1 each, so nothing is converted.
-        On mainnet the same program holds a naira stablecoin from a licensed issuer,
-        or USDC for international buyers.{" "}
-        <a href="/pitch#naira">How naira works on Solana</a>
+        <strong>Prices are in US dollars.</strong> Each deal locks Demo
+        Dollars (dUSD), our devnet stablecoin worth $1 each, so nothing is
+        converted. On mainnet the same program holds USDC, with licensed
+        partners converting local money in and out.{" "}
+        <a href="/pitch#dollar">How dollars work on Solana</a>
       </p>
 
       {log.length > 0 && (
@@ -705,7 +763,7 @@ export default function EscrowDemo() {
             {log.map((entry) => (
               <li key={entry.id} className={styles[`log_${entry.tone}`]}>
                 <span className={styles.logTime}>
-                  {new Date(entry.at).toLocaleTimeString("en-NG", { hour12: false })}
+                  {new Date(entry.at).toLocaleTimeString("en-US", { hour12: false })}
                 </span>
                 <span className={styles.logText}>{entry.text}</span>
                 {entry.receipt?.id && (
@@ -736,7 +794,7 @@ function WalletCard(props: { role: string; note: string; address: string; balanc
     <div className={`${styles.wallet} ${props.contract ? styles.walletContract : ""}`}>
       <span className={styles.walletRole}>{props.role}</span>
       <span className={styles.walletBalance}>
-        {props.balance === undefined ? "…" : naira(props.balance)}
+        {props.balance === undefined ? "…" : usd(props.balance)}
       </span>
       {props.balance !== undefined && (
         <span className={styles.walletXlm}>
@@ -831,7 +889,7 @@ function OrderRows(props: { title: string; deals: Deal[]; side: Side; now: numbe
                 </span>
                 <span className={styles.rowRight}>
                   <span className={styles.rowAmount}>
-                    {naira(d.amount)}
+                    {usd(d.amount)}
                     <span className={styles.xlm}>({formatAmount(d.amount)} {TOKEN_SYMBOL})</span>
                   </span>
                   <span className={styles.rowGo}>Open →</span>
@@ -949,7 +1007,7 @@ function OrderPage({
           </span>
           <h2 className={styles.orderName}>{name}</h2>
           <span className={styles.orderAmount}>
-            {naira(deal.amount)} <span className={styles.xlm}>({formatAmount(deal.amount)} {TOKEN_SYMBOL})</span>
+            {usd(deal.amount)} <span className={styles.xlm}>({formatAmount(deal.amount)} {TOKEN_SYMBOL})</span>
           </span>
         </div>
         <span className={`${styles.chip} ${status.tone}`}>

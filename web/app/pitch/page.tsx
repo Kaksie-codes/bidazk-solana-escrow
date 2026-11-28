@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import SiteHeader from "../site-header";
+import SiteFooter from "../site-footer";
 import { MINT_ADDRESS, PROGRAM_ID, explorerUrl } from "@/lib/escrow/config";
 import styles from "./pitch.module.css";
+import SectionLabel from "../section-label";
 
 export const metadata: Metadata = {
   title: "Pitch | Bidazk",
@@ -10,7 +12,7 @@ export const metadata: Metadata = {
     "Bidazk is a reverse marketplace for physical goods with free merchant tools and escrow on Solana. Buyers ask, shops bid, escrow holds the money.",
 };
 
-/* Long-form pitch: what Bidazk is, why it matters, and how naira settles
+/* Long-form pitch: what Bidazk is, why it matters, and how dollars settle
    over Solana escrow. Every on-chain claim here is enforced by the program in
    ../../../programs/bidazk_escrow and can be checked in the live demo. */
 
@@ -85,8 +87,8 @@ const unique = [
     body: "“31 people near Ajah asked for a 3.5KVA generator last week; 4 shops had one.” Shared only anonymised and aggregated, never traceable to a person, with the people who decide what to stock.",
   },
   {
-    title: "Built for how Nigeria trades",
-    body: "The POS works offline through network cuts. Matching stays inside the buyer's radius. In-person handover is supported. The shop website goes straight into a WhatsApp status.",
+    title: "Built for how local markets really trade",
+    body: "The POS works offline through network cuts. Nearby shops hear about a request first, and the buyer can still buy from one farther away. In-person handover is supported. The shop website goes straight into a WhatsApp status.",
   },
 ];
 
@@ -140,11 +142,11 @@ const rules = [
 ];
 
 const flow = [
-  { who: "Buyer", text: "Pays ₦520,000 by bank transfer or card, inside the Bidazk app." },
-  { who: "On-ramp (licensed)", text: "Receives the naira and credits 520,000 of a naira stablecoin on Solana." },
-  { who: "Escrow program", text: "Holds the 520,000 in a program-owned vault under public rules nobody can bend." },
+  { who: "Buyer", text: "Pays $340 by card or bank transfer, inside the Bidazk app, in their own currency." },
+  { who: "On-ramp (licensed)", text: "Converts it and credits 340 USDC, a dollar stablecoin, on Solana." },
+  { who: "Escrow program", text: "Holds the 340 USDC in a program-owned vault under public rules nobody can bend." },
   { who: "On delivery", text: "Buyer confirms, and the stablecoin goes to the shop. Missed deadline: back to the buyer. Dispute: the referee splits it." },
-  { who: "Off-ramp (licensed)", text: "Takes the stablecoin back and pays ₦520,000 into the shop's bank account." },
+  { who: "Off-ramp (licensed)", text: "Takes the USDC back and pays the shop $340, or its local-currency value, into its bank account." },
 ];
 
 const versus = [
@@ -152,7 +154,7 @@ const versus = [
   { what: "Can the rules change quietly", bank: "Yes", chain: "No. Any upgrade is a public transaction, and the upgrade key can be locked for good" },
   { what: "Can a user check the money is there", bank: "They trust a statement", chain: "They look up the vault on the public ledger" },
   { what: "Refund or release on a deadline", bank: "A person or a scheduled job", chain: "Built into the program, using the on-chain clock" },
-  { what: "Cost per transaction", bank: "Bank and gateway fees", chain: "A fraction of a naira in network fees" },
+  { what: "Cost per transaction", bank: "Bank and gateway fees", chain: "A fraction of a cent in network fees" },
   { what: "Settlement time", bank: "Minutes to days", chain: "Confirmed in about a second" },
 ];
 
@@ -174,7 +176,7 @@ const beyond = [
 const limits = [
   {
     title: "Regulation still applies",
-    body: "Holding money for others is regulated in Nigeria. Solana does not remove that; it changes the licensed partner's job from holding the money to converting naira in and out, while the program holds it.",
+    body: "Holding money for others is regulated in almost every market we could launch in. Solana does not remove that; it changes the licensed partner's job from holding the money to converting local currency in and out, while the program holds it.",
   },
   {
     title: "Wallets must be invisible",
@@ -190,9 +192,13 @@ const status = [
   { what: "Full platform design: five services, data model, money rules, security, roadmap", state: "Written" },
   { what: "Marketing site", state: "Live" },
   { what: "Escrow program on Solana (Anchor), 36 automated tests covering every rule", state: "Live on devnet", live: true },
-  { what: "Demo Naira (dNGN) stablecoin and demo bank", state: "Live on devnet", live: true },
+  { what: "Demo Dollar (dUSD) stablecoin and demo bank", state: "Live on devnet", live: true },
   { what: "Two-phone escrow demo", state: "Live", live: true },
   { what: "Marketplace, merchant tools, Sales Agent, mobile app", state: "Designed, next to build" },
+  { what: "Chat and counter sales: escrow payment links, order on WhatsApp, store QR codes", state: "Planned" },
+  { what: "Seller tools: order board, customer list, bulk upload and done-for-you setup, coupons, influencer links, loyalty points", state: "Planned" },
+  { what: "Trust and reach: verified shops, escrow-backed reviews, diaspora buyers, an escrow checkout button for other websites, requests from AI shopping assistants", state: "Planned" },
+  { what: "Growth: invite rewards for shops, live training sessions for shop owners, comparison pages against Jiji, Jumia and Instagram vendors", state: "Planned" },
 ];
 
 const faqs = [
@@ -201,20 +207,20 @@ const faqs = [
     a: "Then everyone has to trust Bidazk with their money, and the rules live in a private database. On Solana the money sits in a vault that only public code can move, that not even Bidazk can take from, and anyone can verify it.",
   },
   {
-    q: "Which naira does the demo use?",
-    a: "Demo Naira (dNGN), a token we created on Solana devnet, worth ₦1 each so prices need no conversion. The program takes whichever stablecoin it is set up with, so on mainnet it holds a regulated naira stablecoin issued by a licensed partner, or USDC.",
+    q: "Which dollar does the demo use?",
+    a: "Demo Dollar (dUSD), a token we created on Solana devnet, worth $1 each so prices need no conversion. The program takes whichever stablecoin it is set up with, so on mainnet it holds USDC, a regulated dollar stablecoin.",
   },
   {
-    q: "So you are converting naira to crypto?",
-    a: "No. Naira is represented on Solana one-for-one by a stablecoin, the way a bank balance represents naira. Value stays in naira from the buyer's card to the shop's bank account. Solana is the rail and the rulebook.",
+    q: "So you are converting money to crypto?",
+    a: "No. Dollars are represented on Solana one-for-one by USDC, the way a bank balance represents dollars. The value stays in dollars from the buyer's card to the shop's bank account. Solana is the rail and the rulebook.",
   },
   {
     q: "Do users need a crypto wallet or SOL?",
-    a: "No. Wallets are created behind a normal login. Solana lets a different account pay a transaction's fee, so Bidazk pays it on the user's behalf. Users only ever see naira.",
+    a: "No. Wallets are created behind a normal login. Solana lets a different account pay a transaction's fee, so Bidazk pays it on the user's behalf. Users only ever see prices in dollars.",
   },
   {
-    q: "What if the naira moves while money is in escrow?",
-    a: "It is held as a naira token pegged 1:1, so ₦520,000 in is ₦520,000 out. A merchant who wants dollar protection can choose USDC instead.",
+    q: "What if exchange rates move while money is in escrow?",
+    a: "Nothing changes inside escrow. It is held as a dollar token pegged 1:1, so $340 in is $340 out, whatever the buyer's or the shop's local currency does in the meantime.",
   },
   {
     q: "What stops a buyer lying that it never arrived?",
@@ -241,7 +247,7 @@ export default function PitchPage() {
       <main>
         {/* Hero */}
         <section className={`${styles.inner} ${styles.hero}`}>
-          <span className={styles.tag}>The Bidazk pitch</span>
+          <SectionLabel icon="pitch" tone="green" block>The Bidazk pitch</SectionLabel>
           <h1 className={styles.h1}>
             Buyers ask. Shops bid. <em>Escrow holds the money.</em>
           </h1>
@@ -259,14 +265,14 @@ export default function PitchPage() {
             <a href="#unique">Why it is unique</a>
             <a href="#scale">Why it scales</a>
             <a href="#solana">Where Solana comes in</a>
-            <a href="#naira">The naira question</a>
+            <a href="#dollar">The dollar question</a>
             <a href="#status">What is built</a>
           </nav>
         </section>
 
         {/* What it is */}
         <section id="what" className={`${styles.inner} ${styles.section}`}>
-          <span className={styles.kicker}>01 · What Bidazk is</span>
+          <SectionLabel icon="shops" tone="sky" block>What Bidazk is</SectionLabel>
           <h2 className={styles.h2}>A marketplace turned the other way round</h2>
           <div className={styles.split}>
             <div>
@@ -287,21 +293,21 @@ export default function PitchPage() {
             <figure className={styles.wanted}>
               <span className={styles.wantedLabel}>Wanted</span>
               <blockquote>
-                iPhone 13, 128GB, battery above 85%, under ₦520,000, delivered
-                in Uyo within 3 days.
+                iPhone 13, 128GB, battery above 85%, under $340, delivered
+                within 3 days.
               </blockquote>
               <ul className={styles.offers}>
                 <li>
                   <span>Shop A · 2.1 km · 4.8★</span>
-                  <strong className={styles.money}>₦498,000</strong>
+                  <strong className={styles.money}>$325</strong>
                 </li>
                 <li>
                   <span>Shop B · 5.4 km · 4.6★</span>
-                  <strong className={styles.money}>₦505,000</strong>
+                  <strong className={styles.money}>$330</strong>
                 </li>
                 <li>
                   <span>Shop C · 8.0 km · 4.9★</span>
-                  <strong className={styles.money}>₦512,000</strong>
+                  <strong className={styles.money}>$335</strong>
                 </li>
               </ul>
             </figure>
@@ -323,7 +329,7 @@ export default function PitchPage() {
         {/* Problem */}
         <section id="problem" className={styles.band}>
           <div className={`${styles.inner} ${styles.section}`}>
-            <span className={styles.kicker}>02 · The problem</span>
+            <SectionLabel icon="alert" tone="blush" block>The problem</SectionLabel>
             <h2 className={styles.h2}>Nobody trusts anybody, and nobody can see demand</h2>
             <div className={styles.grid3}>
               {problems.map((p) => (
@@ -347,7 +353,7 @@ export default function PitchPage() {
 
         {/* How it works */}
         <section id="how" className={`${styles.inner} ${styles.section}`}>
-          <span className={styles.kicker}>03 · How it works</span>
+          <SectionLabel icon="route" tone="green" block>How it works</SectionLabel>
           <h2 className={styles.h2}>Two sides, one escrow</h2>
           <div className={styles.grid2}>
             <article className={styles.card}>
@@ -365,7 +371,7 @@ export default function PitchPage() {
               <ol className={styles.steps}>
                 <li>Runs the shop on the free tools: stock list, POS, receipts, website.</li>
                 <li>Because stock is already recorded, matching requests arrive by themselves.</li>
-                <li>Sets a floor price once: “never sell this below ₦480,000.”</li>
+                <li>Sets a floor price once: “never sell this below $310.”</li>
                 <li>Turns on the Sales Agent, which bids on matching requests automatically, inside that floor.</li>
                 <li>Delivers and gets paid from escrow. No chasing, no fake alerts.</li>
               </ol>
@@ -388,7 +394,7 @@ export default function PitchPage() {
         {/* Unique */}
         <section id="unique" className={styles.band}>
           <div className={`${styles.inner} ${styles.section}`}>
-            <span className={styles.kicker}>04 · Why it is unique</span>
+            <SectionLabel icon="spark" tone="sand" block>Why it is unique</SectionLabel>
             <h2 className={styles.h2}>The tool a shop needs is the thing that brings it buyers</h2>
             <div className={styles.grid3}>
               {unique.map((u) => (
@@ -414,8 +420,8 @@ export default function PitchPage() {
                         <strong>{c.name}</strong>
                         {c.ex && <span className={styles.ex}>{c.ex}</span>}
                       </td>
-                      <td>{c.has}</td>
-                      <td>{c.lacks || "Nothing on this list"}</td>
+                      <td data-label="Has">{c.has}</td>
+                      <td data-label="Missing">{c.lacks || "Nothing on this list"}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -426,7 +432,7 @@ export default function PitchPage() {
 
         {/* Scale */}
         <section id="scale" className={`${styles.inner} ${styles.section}`}>
-          <span className={styles.kicker}>05 · Why it scales</span>
+          <SectionLabel icon="trend" tone="green" block>Why it scales</SectionLabel>
           <h2 className={styles.h2}>Every turn of the wheel makes the next one cheaper</h2>
           <ol className={styles.flywheel} aria-label="The Bidazk flywheel">
             <li><span className={styles.flyItem}>Free tools</span></li>
@@ -453,7 +459,7 @@ export default function PitchPage() {
         {/* Solana */}
         <section id="solana" className={styles.inverse}>
           <div className={`${styles.inner} ${styles.section}`}>
-            <span className={styles.kickerInverse}>06 · Where Solana comes in</span>
+            <SectionLabel icon="chain" tone="green" onDark block>Where Solana comes in</SectionLabel>
             <h2 className={styles.h2}>Escrow forces one question: who holds the money?</h2>
             <div className={styles.grid3}>
               {holders.map((h) => (
@@ -476,52 +482,55 @@ export default function PitchPage() {
           </div>
         </section>
 
-        {/* Naira */}
-        <section id="naira" className={`${styles.inner} ${styles.section}`}>
-          <span className={styles.kicker}>07 · The naira question</span>
+        {/* Dollars */}
+        <section id="dollar" className={`${styles.inner} ${styles.section}`}>
+          <SectionLabel icon="usd" tone="sand" block>The dollar question</SectionLabel>
           <h2 className={styles.h2}>
-            “People pay in naira. So where does Solana come in?”
+            “Why dollars? And where does Solana come in?”
           </h2>
           <p className={`${styles.lede} ${styles.answer}`}>
-            Users pay in naira and get paid in naira. <strong>Solana is the
-            rail the naira travels on, not the currency they see.</strong> Like
-            Visa behind a naira debit card: you pay in naira, the payment
-            travels over a network you never think about.
+            Prices and payouts are in US dollars, the global reserve currency,
+            so a buyer in one country and a shop in another agree on the same
+            number. <strong>Solana is the rail the dollars travel on, not
+            something users see.</strong> Like Visa behind a debit card: you
+            pay, and the payment travels over a network you never think about.
           </p>
 
           <div className={styles.split}>
             <div>
-              <h3 className={styles.h3}>Naira in, naira out</h3>
+              <h3 className={styles.h3}>Local money in, local money out</h3>
               <p className={styles.body}>
-                A licensed partner takes in naira and credits the same amount
-                of a naira stablecoin on Solana, and does the reverse on the
-                way out. The escrow program does not care which partner: it
-                holds whichever token it was set up with, fixed for good at
-                setup so nobody can swap it later.
+                A licensed partner takes in local money by card or bank
+                transfer and credits the same value of USDC, a dollar
+                stablecoin, on Solana, and does the reverse when the shop is
+                paid. The escrow program does not care which partner: it holds
+                whichever token it was set up with, fixed for good at setup so
+                nobody can swap it later.
               </p>
-              <h3 className={`${styles.h3} ${styles.subheadSm}`}>Naira, not crypto</h3>
+              <h3 className={`${styles.h3} ${styles.subheadSm}`}>Dollars, not crypto</h3>
               <ul className={styles.list}>
                 <li>
-                  <strong>We are not converting naira into SOL.</strong> Naira
-                  is represented one-for-one by a stablecoin, the way a bank
-                  balance represents naira. The value is naira the whole time.
+                  <strong>We are not converting money into SOL.</strong> Every
+                  dollar in escrow is a USDC dollar, redeemable one-for-one.
+                  The value is dollars the whole time.
                 </li>
                 <li>
-                  <strong>Naira stays legal tender.</strong> Nobody is asked to
-                  price, pay or be paid in another currency.
+                  <strong>One price, everywhere.</strong> A buyer abroad and a
+                  shop at home see the same number, and no exchange rate moves
+                  it while the deal is open.
                 </li>
                 <li>
                   <strong>Users never touch SOL.</strong> SOL only pays the
-                  network fee, a fraction of a naira, and Solana lets Bidazk
+                  network fee, a fraction of a cent, and Solana lets Bidazk
                   pay it on the user&apos;s behalf.
                 </li>
                 <li>
                   <strong>No exchange-rate risk in escrow.</strong> The token is
-                  pegged 1:1, so ₦520,000 in is ₦520,000 out.
+                  pegged 1:1, so $340 in is $340 out.
                 </li>
               </ul>
             </div>
-            <ol className={styles.flow} aria-label="How a naira payment moves through Solana escrow">
+            <ol className={styles.flow} aria-label="How a dollar payment moves through Solana escrow">
               {flow.map((f, i) => (
                 <li key={i}>
                   <span className={styles.flowWho}>{f.who}</span>
@@ -535,8 +544,9 @@ export default function PitchPage() {
             <span className={styles.proofTag}>Check it yourself</span>
             <h3 className={styles.h3}>Everything in the demo is on the public ledger</h3>
             <p className={styles.body}>
-              The demo settles in Demo Naira (dNGN), a token we created on
-              Solana devnet, worth ₦1 each. The program, the vault holding
+              The demo settles in Demo Dollar (dUSD), a token we created on
+              Solana devnet, worth $1 each. It launched as Demo Naira, so the
+              explorer still shows that name. The program, the vault holding
               every open deal, and the token are all public. Open the vault
               while someone pays in the demo and watch its balance move.
             </p>
@@ -553,7 +563,7 @@ export default function PitchPage() {
               </li>
               <li>
                 <a href={explorerUrl("address", MINT_ADDRESS)} target="_blank" rel="noreferrer">
-                  Demo Naira (dNGN) ↗
+                  The Demo Dollar token ↗
                 </a>
               </li>
             </ul>
@@ -575,8 +585,8 @@ export default function PitchPage() {
                     <td>
                       <strong>{v.what}</strong>
                     </td>
-                    <td>{v.bank}</td>
-                    <td className={styles.good}>{v.chain}</td>
+                    <td data-label="Bank account">{v.bank}</td>
+                    <td className={styles.good} data-label="Solana program">{v.chain}</td>
                   </tr>
                 ))}
               </tbody>
@@ -607,7 +617,7 @@ export default function PitchPage() {
         {/* Status */}
         <section id="status" className={styles.band}>
           <div className={`${styles.inner} ${styles.section}`}>
-            <span className={styles.kicker}>08 · Where we are</span>
+            <SectionLabel icon="pin" tone="green" block>Where we are</SectionLabel>
             <h2 className={styles.h2}>What is built, and what is next</h2>
             <ul className={styles.status}>
               {status.map((s) => (
@@ -622,7 +632,7 @@ export default function PitchPage() {
 
         {/* FAQ */}
         <section className={`${styles.inner} ${styles.section}`}>
-          <span className={styles.kicker}>Questions</span>
+          <SectionLabel icon="question" tone="sky" block>Questions</SectionLabel>
           <h2 className={styles.h2}>What people usually ask</h2>
           <div className={styles.faqs}>
             {faqs.map((f) => (
@@ -650,6 +660,7 @@ export default function PitchPage() {
           </div>
         </section>
       </main>
+      <SiteFooter />
     </>
   );
 }

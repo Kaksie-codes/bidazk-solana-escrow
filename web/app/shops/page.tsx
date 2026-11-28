@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import SiteHeader from "../site-header";
+import SiteFooter from "../site-footer";
+import AppCard from "../app-card";
 import PosScene from "../pos-scene";
 import StoreLinkScene from "../store-link-scene";
 import RestockScene from "../restock-scene";
 import how from "../how-it-works/how.module.css";
 import s from "./shops.module.css";
+import SectionLabel from "../section-label";
 
 export const metadata: Metadata = {
   title: "For shops | Bidazk",
@@ -22,18 +27,47 @@ const NAV = [
   { href: "#store-link", label: "Store link" },
   { href: "#restock-alerts", label: "Restock alerts" },
   { href: "#agent", label: "Sales Agent" },
+  { href: "#next", label: "Coming next" },
   { href: "#pricing", label: "What it costs" },
 ];
 
 function Status({ live }: { live?: boolean }) {
   return live ? (
-    <span className={`${s.status} ${s.statusLive}`}>
-      <span className={s.dot} /> Live on Solana devnet
-    </span>
+    <SectionLabel icon="live">Live on Solana devnet</SectionLabel>
   ) : (
-    <span className={s.status}>Designed · next to build</span>
+    <SectionLabel icon="designed" tone="sky">Designed, next to build</SectionLabel>
   );
 }
+
+/* What we have planned beyond the four tools above, grouped by the job it
+   does for a shop. Nothing here is built yet, and the page says so. */
+const NEXT = [
+  {
+    group: "Sell in your chats",
+    items: [
+      { title: "Escrow payment links", body: "Selling on WhatsApp or Instagram? Send a link. The buyer pays into escrow and you deliver knowing the money is real." },
+      { title: "Order on WhatsApp", body: "Customers pick items on your store link and send you one complete order with the total already worked out." },
+      { title: "QR code for your counter", body: "Print your store link as a QR code for your shop front, flyers and packaging." },
+    ],
+  },
+  {
+    group: "Run the shop",
+    items: [
+      { title: "Bidazk app with alerts", body: "Your phone tells you the moment a bid wins, an order arrives or escrow releases your money." },
+      { title: "Order board", body: "Every order moves from New to Packed to Delivered, with downloads for your books." },
+      { title: "Customer list", body: "See each customer's past orders and how much they have spent, so you can sell to your regulars again." },
+      { title: "Bulk upload, or we set it up", body: "Add your whole stock from a spreadsheet, or have our team photograph and list it for you." },
+    ],
+  },
+  {
+    group: "Grow your sales",
+    items: [
+      { title: "Coupons, influencer links and points", body: "Discount codes for a sale, links that pay creators a commission, and points that bring buyers back." },
+      { title: "Verified shops and reviews", body: "A verified badge once we have checked your business, and reviews that only buyers with a completed escrow deal can leave." },
+      { title: "An agent that replies for you", body: "Your Sales Agent also answers customer messages and follows up on bids that were not accepted, in your shop's name." },
+    ],
+  },
+];
 
 function Steps({ items }: { items: { title: string; body: string }[] }) {
   return (
@@ -51,13 +85,44 @@ function Steps({ items }: { items: { title: string; body: string }[] }) {
   );
 }
 
+/* A real photo filling the panel, with the product screen in front of it,
+   as on merchant sites: the photo says who it is for, the screen says what
+   it does. Photos are free Pexels stock (credits in public/shops/CREDITS.md);
+   swap in our own merchants, with permission, before launch.
+
+   fit: "wide" for the tablet, "full" for a complete phone (kept off the
+   bottom edge), "crop" for a phone cut off by the bottom edge, "none" when
+   the child is an overlay card. */
+function PhotoVisual({
+  src,
+  alt,
+  chip,
+  fit,
+  children,
+}: {
+  src: string;
+  alt: string;
+  chip?: string;
+  fit: "wide" | "full" | "crop" | "none";
+  children: ReactNode;
+}) {
+  return (
+    <div className={`${s.visual} ${s.photoVisual}`}>
+      <Image className={s.photo} src={src} alt={alt} fill sizes="(max-width: 900px) 100vw, 600px" />
+      <span className={s.photoShade} aria-hidden="true" />
+      {chip && <span className={s.photoChip}>{chip}</span>}
+      <div className={`${s.overlay} ${s[`fit_${fit}`]}`}>{children}</div>
+    </div>
+  );
+}
+
 export default function ShopsPage() {
   return (
     <>
       <SiteHeader current="shops" />
       <main>
         <section className={`${how.inner} ${how.hero}`}>
-          <span className={how.tag}>For shops</span>
+          <SectionLabel icon="shops" tone="sky" block>For shops</SectionLabel>
           <h1 className={how.h1}>
             Run your shop. <em>Bidazk brings the buyers.</em>
           </h1>
@@ -96,9 +161,14 @@ export default function ShopsPage() {
               ]}
             />
           </div>
-          <div className={`${s.visual} ${s.sky}`}>
+          <PhotoVisual
+            src="/shops/pos-counter.jpg"
+            alt="A customer pays by card at a shop counter, a basket of vegetables on the till"
+            chip="Cash, transfer or card"
+            fit="wide"
+          >
             <PosScene />
-          </div>
+          </PhotoVisual>
         </section>
 
         {/* ------------------------------------------------ Store link */}
@@ -123,9 +193,14 @@ export default function ShopsPage() {
               The escrow part already works: <Link href="/demo">try it in the live demo</Link>.
             </p>
           </div>
-          <div className={`${s.visual} ${s.blush}`}>
+          <PhotoVisual
+            src="/shops/store-photo.jpg"
+            alt="A shop owner photographs items on a table with a phone to add them to their store"
+            chip="Snap it once, it is on your page"
+            fit="full"
+          >
             <StoreLinkScene />
-          </div>
+          </PhotoVisual>
         </section>
 
         {/* ------------------------------------------------ Restock alerts */}
@@ -150,20 +225,46 @@ export default function ShopsPage() {
               Alerts only ever use counts for your area. No buyer is ever named.
             </p>
           </div>
-          <div className={`${s.visual} ${s.sand}`}>
+          <PhotoVisual
+            src="/shops/restock-shop.jpg"
+            alt="A shopkeeper stands in his provisions shop, shelves and hanging sachets all around"
+            chip="Know before you buy stock"
+            fit="crop"
+          >
             <RestockScene />
-          </div>
+          </PhotoVisual>
         </section>
 
         {/* ------------------------------------------------ Sales Agent */}
         <section id="agent" className={`${how.inner} ${s.block}`}>
-          <Status />
-          <h2 className={how.h2}>A Sales Agent that bids while you are closed</h2>
-          <p className={`${how.lede} ${s.narrow}`}>
-            Set your minimum price for an item once. When a matching request
-            comes in, your agent places a bid inside that limit, at 2am with the
-            shop locked if it has to, and tells you why it chose that number.
-          </p>
+          <div className={`${s.feature} ${s.flip} ${s.featureTight}`}>
+            <div className={s.text}>
+              <Status />
+              <h2 className={how.h2}>A Sales Agent that bids while you are closed</h2>
+              <p className={how.lede}>
+                Set your minimum price for an item once. When a matching request
+                comes in, your agent places a bid inside that limit, at 2am with
+                the shop locked if it has to, and tells you why it chose that
+                number.
+              </p>
+            </div>
+            <PhotoVisual
+              src="/shops/agent-phone.jpg"
+              alt="A woman checks her phone at a table, a notebook and coffee beside her"
+              fit="none"
+            >
+              <div className={s.agentNote}>
+                <span className={s.agentNoteHead}>
+                  <b>Sales Agent</b>
+                  <small>2:04 am</small>
+                </span>
+                <span>
+                  Bid <b>$53</b> on Air Force 1, size 43, while you were closed.
+                  Two shops were at $54 and $56; your floor is $50.
+                </span>
+              </div>
+            </PhotoVisual>
+          </div>
           <div className={s.rules}>
             <div>
               <b>Never below your floor</b>
@@ -184,13 +285,38 @@ export default function ShopsPage() {
           </div>
         </section>
 
+        {/* ------------------------------------------------ Coming next */}
+        <section id="next" className={`${how.inner} ${s.block}`}>
+          <SectionLabel icon="planned" tone="sand">Planned</SectionLabel>
+          <h2 className={how.h2}>Coming next for shops</h2>
+          <p className={`${how.lede} ${s.narrow}`}>
+            Beyond the four tools above, this is what we plan to build next.
+            None of it is live yet.
+          </p>
+          <div className={s.nextGrid}>
+            {NEXT.map((g) => (
+              <div key={g.group} className={s.nextGroup}>
+                <h3 className={s.nextGroupTitle}>{g.group}</h3>
+                <ul>
+                  {g.items.map((it) => (
+                    <li key={it.title}>
+                      <b>{it.title}</b>
+                      <span>{it.body}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+
         {/* ------------------------------------------------ Pricing */}
         <section id="pricing" className={`${how.inner} ${s.block}`}>
           <h2 className={how.h2}>What it costs a shop</h2>
           <div className={s.pricing}>
             <div className={s.priceCard}>
               <span className={s.priceTag}>Free for good</span>
-              <b className={s.priceBig}>₦0</b>
+              <b className={s.priceBig}>$0</b>
               <span className={s.priceSub}>No monthly fee, no card</span>
               <ul>
                 <li>Offline POS and receipts</li>
@@ -219,22 +345,11 @@ export default function ShopsPage() {
           </div>
         </section>
 
-        <section className={`${how.inner} ${how.closer}`}>
-          <h2 className={how.h2}>See the escrow hold real money</h2>
-          <p className={how.body}>
-            The shop tools are next. The escrow that protects every sale is
-            running now.
-          </p>
-          <div className={how.heroActions}>
-            <Link className={how.btnPrimary} href="/demo">
-              Try the live demo
-            </Link>
-            <Link className={how.btnGhost} href="/">
-              Back to the home page
-            </Link>
-          </div>
-        </section>
+        {/* Closing card: shop owners are the app's main users, and it
+            still offers the live demo for today. */}
+        <AppCard />
       </main>
+      <SiteFooter />
     </>
   );
 }

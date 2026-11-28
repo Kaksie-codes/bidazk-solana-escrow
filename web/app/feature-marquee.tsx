@@ -21,7 +21,7 @@ const FEATURES: { label: string; icon: string; tint: Tint; live?: boolean }[] = 
   { label: "Settled on Solana", tint: "green", live: true, icon: "M5 7h12.5l-2.5 3H2.5L5 7zm2 4h12.5L17 14H4.5L7 11zm-2 4h12.5L15 18H2.5L5 15z" },
   { label: "Scan-to-Pay", tint: "rose", icon: "M3 3h7v7H3V3zm2 2v3h3V5H5zm9-2h7v7h-7V3zm2 2v3h3V5h-3zM3 14h7v7H3v-7zm2 2v3h3v-3H5zm9-2h2v2h-2v-2zm4 0h3v2h-3v-2zm-4 4h2v3h-2v-3zm4 0h3v3h-3v-3z" },
   { label: "Demand reports for brands", tint: "blue", icon: "M4 20V10h3.5v10H4zm6.25 0V4h3.5v16h-3.5zM16.5 20v-7H20v7h-3.5z" },
-  { label: "Naira stablecoin", tint: "amber", icon: "M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zM8 7v10h1.6v-5.1l3.6 5.1H16V7h-1.6v5.1L10.8 7H8zm-1 4h10v1.4H7V11z" },
+  { label: "Dollar stablecoin", tint: "amber", icon: "M11 2h2v2.1c2.3.3 4 1.7 4.4 3.9h-2.3c-.3-1.1-1.4-1.9-3.1-1.9-1.9 0-3 .8-3 2 0 1.1.9 1.6 3.3 2.1 3 .6 5.2 1.5 5.2 4.2 0 2.2-1.8 3.7-4.5 4V20h-2v-1.6c-2.6-.3-4.4-1.8-4.7-4.2h2.3c.3 1.3 1.5 2.2 3.4 2.2 2 0 3.2-.8 3.2-2 0-1.2-1-1.7-3.5-2.2-2.8-.6-5-1.5-5-4 0-2.1 1.7-3.6 4.3-4V2z" },
 ];
 
 function Chip({ f }: { f: (typeof FEATURES)[number] }) {

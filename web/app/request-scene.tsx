@@ -1,464 +1,342 @@
 "use client";
 
-/* An animated walkthrough of one request, built from real elements rather than
-   a video: a cursor types the request, posts it, shops bid, and the buyer
-   accepts into escrow. It loops, the step pills jump between stages, and the
-   visitor can press Accept themselves.
+/* "Say it once, get real prices back": the buyer app on a phone. The buyer
+   types a request and posts it, nearby shops bid, the offers sort by price,
+   and the buyer accepts the best one into escrow through a bottom sheet.
+   The visitor can tap Accept themselves once the offers are in.
 
-   Illustrative: these shops are invented, with their own simple marks (real
-   shops' logos would imply they use Bidazk). Prices line up with the iPhone 8
-   Plus in the live demo, which is where the real thing happens. */
+   Illustrative: the shops are invented and shown as monograms (real shops'
+   logos would imply they use Bidazk). Prices line up with the iPhone 8 Plus
+   in the live demo, which is where the real thing happens. */
 
-import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion, useReducedMotion, useSpring } from "motion/react";
-import styles from "./request-scene.module.css";
+import { AnimatePresence, motion } from "motion/react";
+import { useLoopClock } from "./use-loop-clock";
+import d from "./devices.module.css";
+import s from "./request-scene.module.css";
 
 const QUERY = "iPhone 8 Plus, 64GB";
+const TYPE_MS = 70;
 
-const BIDS = [
-  { shop: "Ade Gadgets", logo: "bolt", where: "Computer Village", km: "2.4", price: "₦230,000", lowest: true },
-  { shop: "Phone Palace", logo: "crown", where: "Allen Avenue", km: "4.1", price: "₦234,500", lowest: false },
-  { shop: "Bimbo Stores", logo: "bag", where: "Ogba", km: "8.2", price: "₦238,000", lowest: false },
-] as const;
+const T = {
+  typeStart: 500,
+  tapPost: 2500,
+  finding: 2800,
+  offers: [4400, 5300, 6200],
+  tapAccept: 8000,
+  sheet: 8300,
+  tapPay: 9900,
+  held: 10200,
+};
+const LOOP = 14000;
+/* Reduced motion: one frame that tells the story, the money held. */
+const STILL = 11500;
 
-/* Offers arrive in this order: a realistic feed is not sorted by price. */
-const ARRIVAL = [1, 0, 2];
-
-type LogoKind = (typeof BIDS)[number]["logo"];
-
-const LOGOS: Record<LogoKind, { bg: string; path: string }> = {
-  bolt: { bg: "#f59e0b", path: "M13 3 6 13h5l-1 8 7-10h-5l1-8z" },
-  crown: { bg: "#1d4ed8", path: "M4 17h16l-1.5-9-4 4L12 6l-2.5 6-4-4L4 17zm0 2h16v2H4z" },
-  bag: { bg: "#be123c", path: "M7 8V7a5 5 0 0 1 10 0v1h2l-1 13H6L5 8h2zm2 0h6V7a3 3 0 0 0-6 0v1z" },
+type Offer = {
+  shop: string;
+  initials: string;
+  tint: string;
+  rating: string;
+  km: string;
+  stock: string;
+  price: number;
 };
 
-type Phase = "typing" | "matching" | "offers" | "accepting" | "held";
-
-const STEPS: { key: Phase; label: string }[] = [
-  { key: "typing", label: "Ask" },
-  { key: "matching", label: "Match" },
-  { key: "offers", label: "Offers" },
-  { key: "held", label: "Escrow" },
+/* Arrival order. A real feed is not sorted by price; the list sorts itself. */
+const ARRIVALS: Offer[] = [
+  { shop: "Phone Palace", initials: "PP", tint: "var(--tint-sky)", rating: "4.6", km: "4.1 km", stock: "In stock", price: 152 },
+  { shop: "Ade Gadgets", initials: "AG", tint: "var(--tint-sand)", rating: "4.8", km: "2.4 km", stock: "Pickup today", price: 150 },
+  { shop: "Bimbo Stores", initials: "BS", tint: "var(--tint-blush)", rating: "4.5", km: "8.2 km", stock: "In stock", price: 155 },
 ];
+const BEST = ARRIVALS[1];
 
-class Cancelled extends Error {}
+const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
 
-function ShopLogo({ kind }: { kind: LogoKind }) {
-  const m = LOGOS[kind];
+function Tap({ at, t }: { at: number; t: number }) {
+  return t >= at && t < at + 450 ? <span className={d.tap} style={{ left: "50%", top: "50%" }} /> : null;
+}
+
+function Chevron() {
   return (
-    <span className={styles.logo} style={{ background: m.bg }} aria-hidden="true">
-      <svg viewBox="0 0 24 24">
-        <path d={m.path} fill="#ffffff" />
-      </svg>
-    </span>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 
 export default function RequestScene() {
-  const reduced = useReducedMotion();
+  const { ref, t, reduced, seek } = useLoopClock(LOOP, STILL);
 
-  const [livePhase, setPhase] = useState<Phase>("typing");
-  const [liveTyped, setTyped] = useState(0);
-  const [liveOffers, setOffers] = useState(0);
-  const [cursor, setCursor] = useState({ x: 300, y: 260, visible: false });
-  const [clicking, setClicking] = useState(false);
-  const [paused, setPaused] = useState(false);
-  /* Reduced motion: no autoplay, just the step the visitor picked. */
-  const [still, setStill] = useState<Phase>("offers");
+  const typed = Math.max(0, Math.min(QUERY.length, Math.floor((t - T.typeStart) / TYPE_MS)));
+  const composing = t < T.finding;
+  const arrived = T.offers.filter((at) => t >= at).length;
+  const offers = ARRIVALS.slice(0, arrived).sort((a, b) => a.price - b.price);
+  const allIn = arrived === ARRIVALS.length;
+  const sheetOpen = t >= T.sheet;
+  const held = t >= T.held;
 
-  const stageRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLDivElement>(null);
-  const postRef = useRef<HTMLSpanElement>(null);
-  const acceptRef = useRef<HTMLButtonElement>(null);
-
-  const pausedRef = useRef(false);
-  const runRef = useRef(0);
-
-  /* 3D: the card leans towards the pointer, on a spring. */
-  const rotateX = useSpring(0, { stiffness: 120, damping: 14 });
-  const rotateY = useSpring(0, { stiffness: 120, damping: 14 });
-
-  function onTilt(e: React.PointerEvent<HTMLDivElement>) {
-    if (reduced || e.pointerType !== "mouse") return;
-    const r = e.currentTarget.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width - 0.5;
-    const py = (e.clientY - r.top) / r.height - 0.5;
-    rotateY.set(px * 10);
-    rotateX.set(py * -8);
+  /* The visitor accepts the best offer themselves. */
+  function accept() {
+    if (!reduced && allIn && !sheetOpen) seek(T.sheet - 100);
   }
-
-  function resetTilt() {
-    rotateX.set(0);
-    rotateY.set(0);
-  }
-
-  /* A wait that stops while paused and aborts when a newer run starts. */
-  const wait = useCallback((ms: number, run: number) => {
-    return new Promise<void>((resolve, reject) => {
-      let left = ms;
-      const tick = () => {
-        if (runRef.current !== run) return reject(new Cancelled());
-        if (left <= 0) return resolve();
-        if (!pausedRef.current) left -= 50;
-        setTimeout(tick, 50);
-      };
-      tick();
-    });
-  }, []);
-
-  const pointAt = useCallback(
-    async (el: HTMLElement | null, run: number) => {
-      const stage = stageRef.current;
-      if (!el || !stage) return;
-      const s = stage.getBoundingClientRect();
-      const r = el.getBoundingClientRect();
-      setCursor({ x: r.left - s.left + r.width * 0.6, y: r.top - s.top + r.height * 0.55, visible: true });
-      await wait(750, run);
-    },
-    [wait],
-  );
-
-  const click = useCallback(
-    async (run: number) => {
-      setClicking(true);
-      await wait(220, run);
-      setClicking(false);
-    },
-    [wait],
-  );
-
-  const play = useCallback(
-    async (from: Phase) => {
-      const run = ++runRef.current;
-      try {
-        for (;;) {
-          const start = from;
-          from = "typing";
-
-          if (start === "typing") {
-            setPhase("typing");
-            setTyped(0);
-            setOffers(0);
-            setCursor((c) => ({ ...c, visible: true }));
-            await wait(500, run);
-            await pointAt(inputRef.current, run);
-            await click(run);
-            for (let i = 1; i <= QUERY.length; i++) {
-              setTyped(i);
-              await wait(55 + Math.random() * 45, run);
-            }
-            await wait(350, run);
-            await pointAt(postRef.current, run);
-            await click(run);
-          }
-
-          if (start === "typing" || start === "matching") {
-            setTyped(QUERY.length);
-            setOffers(0);
-            setPhase("matching");
-            setCursor((c) => ({ ...c, x: c.x + 30, y: c.y + 90 }));
-            await wait(1700, run);
-          }
-
-          if (start !== "held" && start !== "accepting") {
-            setTyped(QUERY.length);
-            setPhase("offers");
-            for (let k = 1; k <= BIDS.length; k++) {
-              setOffers(k);
-              await wait(800, run);
-            }
-            await wait(700, run);
-            await pointAt(acceptRef.current, run);
-            await click(run);
-          }
-
-          setTyped(QUERY.length);
-          setOffers(BIDS.length);
-          setPhase("accepting");
-          await wait(1100, run);
-          setPhase("held");
-          setCursor((c) => ({ ...c, visible: false }));
-          await wait(3600, run);
-        }
-      } catch (err) {
-        if (!(err instanceof Cancelled)) throw err;
-      }
-    },
-    [wait, pointAt, click],
-  );
-
-  useEffect(() => {
-    if (reduced) return;
-    const runs = runRef;
-    /* Started from a timer callback, like any other subscription to time. */
-    const start = setTimeout(() => play("typing"), 0);
-    return () => {
-      clearTimeout(start);
-      runs.current++;
-    };
-  }, [play, reduced]);
-
-  function jump(to: Phase) {
-    if (reduced) {
-      setStill(to);
-      return;
-    }
-    pausedRef.current = false;
-    setPaused(false);
-    play(to);
-  }
-
-  function togglePause() {
-    pausedRef.current = !pausedRef.current;
-    setPaused(pausedRef.current);
-  }
-
-  /* The visitor can accept the offer themselves. */
-  function acceptNow() {
-    if (reduced || livePhase !== "offers" || liveOffers < BIDS.length) return;
-    jump("accepting");
-  }
-
-  const view: Phase = reduced ? still : livePhase;
-  const typedShown = reduced ? QUERY.length : liveTyped;
-  const offersShown = reduced ? (still === "typing" || still === "matching" ? 0 : BIDS.length) : liveOffers;
-  const activeStep = view === "accepting" ? "held" : view;
-  const shown = ARRIVAL.slice(0, offersShown)
-    .map((i) => BIDS[i])
-    .sort((a, b) => BIDS.indexOf(a) - BIDS.indexOf(b));
 
   return (
-    <div className={styles.wrap}>
-      <div
-        className={styles.tiltZone}
-        onPointerMove={onTilt}
-        onPointerLeave={resetTilt}
-      >
-        <motion.div
-          ref={stageRef}
-          className={styles.card}
-          style={{ rotateX, rotateY, transformPerspective: 1100 }}
-        >
-          {/* Request bar */}
-          <div className={styles.head}>
-            <Image
-              className={styles.thumb}
-              src="/demo/products/iphone-8-plus.jpg"
-              alt=""
-              width={96}
-              height={96}
-              sizes="44px"
-            />
-            <div ref={inputRef} className={styles.input} aria-label="Request">
-              <span className={typedShown ? styles.inputText : styles.placeholder}>
-                {typedShown ? QUERY.slice(0, typedShown) : "What do you want to buy?"}
-              </span>
-              {view === "typing" && <span className={styles.caret} />}
-            </div>
-            <span
-              ref={postRef}
-              className={`${styles.post} ${view === "typing" && typedShown === QUERY.length ? styles.postReady : ""}`}
+    <div ref={ref} className={d.phone} aria-label="A buyer posts a request, shops bid, and the buyer accepts the best offer into escrow">
+      <div className={`${d.phoneScreen} ${s.screen}`}>
+        <div className={d.statusBar}>
+          <span>9:41</span>
+          <span className={d.notch} />
+          <span className={d.bars}>
+            <i />
+            <i />
+            <i />
+          </span>
+        </div>
+
+        <AnimatePresence mode="wait" initial={false}>
+          {composing ? (
+            /* ---------------------------------------------- compose */
+            <motion.div
+              key="compose"
+              className={s.page}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, x: -24 }}
+              transition={{ duration: 0.25 }}
             >
-              Post
-            </span>
-          </div>
-          <div className={styles.sub}>
-            {view === "typing" ? "Budget ₦240,000 · within 10 km of Ikeja" : `Budget ₦240,000 · Ikeja · ${offersShown} offer${offersShown === 1 ? "" : "s"}`}
-          </div>
+              <div className={s.appBar}>
+                <span className={s.back}>
+                  <Chevron />
+                </span>
+                <span className={s.appTitle}>New request</span>
+              </div>
 
-          {/* Body */}
-          <div className={styles.body}>
-            <AnimatePresence mode="wait" initial={false}>
-              {view === "typing" && (
-                <motion.p
-                  key="hint"
-                  className={styles.hint}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                >
-                  Say what you want once. Shops that have it bid for you.
-                </motion.p>
-              )}
+              <label className={s.fieldLabel}>What do you want?</label>
+              <div className={s.field}>
+                <Image className={s.fieldThumb} src="/demo/products/iphone-8-plus.jpg" alt="" width={64} height={64} />
+                <span className={typed ? s.fieldText : s.fieldPlaceholder}>
+                  {typed ? QUERY.slice(0, typed) : "Item, model, size"}
+                  {t >= T.typeStart - 300 && typed < QUERY.length && <i className={s.caret} />}
+                </span>
+              </div>
 
-              {view === "matching" && (
-                <motion.div
-                  key="matching"
-                  className={styles.matching}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                >
-                  <span>Finding shops within 10 km of Ikeja…</span>
-                  <span className={styles.progress}>
+              <div className={s.formRow}>
+                <div>
+                  <label className={s.fieldLabel}>Budget</label>
+                  <div className={`${s.field} ${s.fieldSmall}`}>
+                    <span className={s.fieldText}>$160</span>
+                  </div>
+                </div>
+                <div>
+                  <label className={s.fieldLabel}>Near</label>
+                  <div className={`${s.field} ${s.fieldSmall}`}>
+                    <span className={s.fieldText}>Ikeja</span>
+                  </div>
+                </div>
+              </div>
+
+              <label className={s.fieldLabel}>How far will you go?</label>
+              <div className={s.radius}>
+                {["2 km", "5 km", "10 km", "Any"].map((r) => (
+                  <span key={r} className={r === "10 km" ? s.radiusOn : undefined}>
+                    {r}
+                  </span>
+                ))}
+              </div>
+
+              <span className={`${s.primary} ${typed < QUERY.length ? s.primaryOff : ""}`}>
+                Post request
+                <Tap at={T.tapPost} t={t} />
+              </span>
+            </motion.div>
+          ) : (
+            /* ---------------------------------------------- offers */
+            <motion.div
+              key="offers"
+              className={s.page}
+              initial={{ opacity: 0, x: 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+            >
+              <div className={s.appBar}>
+                <span className={s.back}>
+                  <Chevron />
+                </span>
+                <span className={s.appTitle}>Your request</span>
+              </div>
+
+              <div className={s.request}>
+                <Image className={s.requestThumb} src="/demo/products/iphone-8-plus.jpg" alt="" width={88} height={88} />
+                <div>
+                  <div className={s.requestTitle}>{QUERY}</div>
+                  <div className={s.requestMeta}>
+                    <span>Budget $160</span>
+                    <span>Within 10 km of Ikeja</span>
+                  </div>
+                </div>
+              </div>
+
+              {arrived === 0 ? (
+                <div className={s.finding}>
+                  <div className={s.findingTitle}>Asking shops near Ikeja</div>
+                  <span className={s.findingTrack}>
                     <motion.span
-                      className={styles.progressFill}
                       initial={{ scaleX: 0 }}
                       animate={{ scaleX: 1 }}
-                      transition={{ duration: 1.6, ease: "easeInOut" }}
+                      transition={{ duration: reduced ? 0 : 1.5, ease: "easeInOut" }}
                     />
                   </span>
-                  <span className={styles.matchNote}>Checking stock in 14 shops</span>
-                </motion.div>
-              )}
-
-              {(view === "offers" || view === "accepting") && (
-                <motion.ul
-                  key="offers"
-                  className={styles.bids}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                >
-                  <AnimatePresence initial={false}>
-                    {shown.map((b) => (
-                      <motion.li
-                        key={b.shop}
-                        layout
-                        className={styles.bid}
-                        initial={{ opacity: 0, y: 14 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ type: "spring", stiffness: 260, damping: 24 }}
-                      >
-                        <ShopLogo kind={b.logo} />
-                        <div className={styles.shop}>
-                          <div className={styles.shopName}>{b.shop}</div>
-                          <div className={styles.shopMeta}>
-                            {b.where} · {b.km} km
-                          </div>
-                        </div>
-                        <div className={styles.priceCol}>
-                          <div className={`${styles.price} ${b.lowest && offersShown === BIDS.length ? styles.priceLow : ""}`}>
-                            {b.price}
-                          </div>
-                          {b.lowest && offersShown === BIDS.length && <div className={styles.lowest}>lowest</div>}
-                        </div>
-                      </motion.li>
-                    ))}
-                  </AnimatePresence>
-                </motion.ul>
-              )}
-
-              {view === "held" && (
-                <motion.div
-                  key="held"
-                  className={styles.held}
-                  initial={{ opacity: 0, scale: 0.96 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ type: "spring", stiffness: 220, damping: 22 }}
-                >
-                  <span className={styles.check} aria-hidden="true">
-                    <svg viewBox="0 0 24 24">
-                      <motion.path
-                        d="M5 12.5 10 17l9-10"
-                        fill="none"
-                        stroke="#ffffff"
-                        strokeWidth="2.6"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        initial={{ pathLength: 0 }}
-                        animate={{ pathLength: 1 }}
-                        transition={{ duration: 0.45, delay: 0.15 }}
-                      />
-                    </svg>
-                  </span>
-                  <div className={styles.heldTitle}>₦230,000 is held in escrow</div>
-                  <div className={styles.heldBody}>
-                    Ade Gadgets delivers today. They are paid only after you
-                    confirm the phone arrived.
+                  <div className={s.findingNote}>14 shops stock this model</div>
+                </div>
+              ) : (
+                <>
+                  <div className={s.listHead}>
+                    <span className={s.listCount}>
+                      {arrived} offer{arrived === 1 ? "" : "s"}
+                    </span>
+                    <span className={s.sort}>
+                      Lowest price
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </span>
                   </div>
-                </motion.div>
+
+                  <ul className={s.offers}>
+                    <AnimatePresence initial={false}>
+                      {offers.map((o) => {
+                        const isBest = allIn && o === BEST;
+                        const fresh = t - T.offers[ARRIVALS.indexOf(o)] < 1400;
+                        return (
+                          <motion.li
+                            key={o.shop}
+                            layout
+                            className={`${s.offer} ${isBest ? s.offerBest : ""}`}
+                            initial={{ opacity: 0, y: 16 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ type: "spring", stiffness: 300, damping: 28 }}
+                          >
+                            <span className={s.mono} style={{ background: o.tint }}>
+                              {o.initials}
+                            </span>
+                            <div className={s.offerMain}>
+                              <div className={s.offerTop}>
+                                <span className={s.offerShop}>
+                                  {o.shop}
+                                  {fresh && <span className={s.newDot} aria-label="New offer" />}
+                                </span>
+                                <span className={`${s.offerPrice} money`}>{usd(o.price)}</span>
+                              </div>
+                              <div className={s.offerMeta}>
+                                <span className={s.star}>★ {o.rating}</span>
+                                <span>{o.km}</span>
+                                <span>{o.stock}</span>
+                              </div>
+                            </div>
+                            {isBest && (
+                              <motion.button
+                                type="button"
+                                className={s.accept}
+                                onClick={accept}
+                                tabIndex={sheetOpen ? -1 : 0}
+                                initial={{ opacity: 0, height: 0 }}
+                                animate={{ opacity: 1, height: 32 }}
+                                transition={{ duration: 0.25 }}
+                              >
+                                Accept {usd(o.price)}
+                                <Tap at={T.tapAccept} t={t} />
+                              </motion.button>
+                            )}
+                          </motion.li>
+                        );
+                      })}
+                    </AnimatePresence>
+                  </ul>
+                </>
               )}
-            </AnimatePresence>
-          </div>
-
-          {/* Footer */}
-          <div className={styles.foot}>
-            <button
-              ref={acceptRef}
-              type="button"
-              className={styles.accept}
-              onClick={acceptNow}
-              disabled={!(view === "offers" && offersShown === BIDS.length)}
-              data-state={view}
-            >
-              {view === "accepting"
-                ? "Locking ₦230,000 in escrow…"
-                : view === "held"
-                  ? "Paid into escrow"
-                  : "Accept lowest offer"}
-            </button>
-          </div>
-
-          {/* Cursor */}
-          {!reduced && (
-            <motion.div
-              className={styles.cursor}
-              aria-hidden="true"
-              initial={false}
-              animate={{ x: cursor.x, y: cursor.y, opacity: cursor.visible ? 1 : 0 }}
-              transition={{ type: "spring", stiffness: 90, damping: 18, mass: 0.9 }}
-            >
-              <motion.svg
-                viewBox="0 0 24 24"
-                animate={{ scale: clicking ? 0.85 : 1 }}
-                transition={{ duration: 0.12 }}
-              >
-                <path
-                  d="M5 3l14 8-6.2 1.6L9.6 19z"
-                  fill="#0f140e"
-                  stroke="#ffffff"
-                  strokeWidth="1.4"
-                  strokeLinejoin="round"
-                />
-              </motion.svg>
-              <AnimatePresence>
-                {clicking && (
-                  <motion.span
-                    className={styles.ripple}
-                    initial={{ scale: 0.3, opacity: 0.55 }}
-                    animate={{ scale: 1.8, opacity: 0 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.5 }}
-                  />
-                )}
-              </AnimatePresence>
             </motion.div>
           )}
-        </motion.div>
-      </div>
+        </AnimatePresence>
 
-      {/* Controls */}
-      <div className={styles.controls}>
-        <div className={styles.steps} role="group" aria-label="Walkthrough steps">
-          {STEPS.map((s, i) => (
-            <button
-              key={s.key}
-              type="button"
-              className={`${styles.step} ${activeStep === s.key ? styles.stepOn : ""}`}
-              onClick={() => jump(s.key)}
-              aria-pressed={activeStep === s.key}
-            >
-              <span className={styles.stepNum}>{i + 1}</span>
-              {s.label}
-            </button>
-          ))}
-        </div>
-        {!reduced && (
-          <button type="button" className={styles.pause} onClick={togglePause} aria-label={paused ? "Play" : "Pause"}>
-            {paused ? (
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M8 5v14l11-7z" fill="currentColor" />
-              </svg>
-            ) : (
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" />
-              </svg>
-            )}
-          </button>
-        )}
+        {/* ---------------------------------------------- escrow sheet */}
+        <AnimatePresence>
+          {sheetOpen && (
+            <>
+              <motion.div
+                key="scrim"
+                className={s.scrim}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+              />
+              <motion.div
+                key="sheet"
+                className={s.sheet}
+                initial={{ y: "100%" }}
+                animate={{ y: 0 }}
+                exit={{ y: "100%" }}
+                transition={{ type: "spring", stiffness: 320, damping: 34 }}
+              >
+                <span className={s.grabber} />
+                {!held ? (
+                  <>
+                    <div className={s.sheetTitle}>Pay into escrow</div>
+                    <dl className={s.summary}>
+                      <div>
+                        <dt>Item</dt>
+                        <dd>{QUERY}</dd>
+                      </div>
+                      <div>
+                        <dt>Shop</dt>
+                        <dd>{BEST.shop}</dd>
+                      </div>
+                      <div>
+                        <dt>Amount</dt>
+                        <dd className="money">{usd(BEST.price)}</dd>
+                      </div>
+                    </dl>
+                    <p className={s.sheetNote}>
+                      {BEST.shop} is paid only when you confirm pickup. If they
+                      miss the deadline, you get it all back.
+                    </p>
+                    <span className={s.primary}>
+                      Pay {usd(BEST.price)}
+                      <Tap at={T.tapPay} t={t} />
+                    </span>
+                  </>
+                ) : (
+                  <motion.div
+                    className={s.held}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <span className={s.heldIcon} aria-hidden="true">
+                      <svg viewBox="0 0 24 24">
+                        <path
+                          fill="currentColor"
+                          fillRule="evenodd"
+                          d="M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h1Zm2 0h6V7a3 3 0 0 0-6 0v3Z"
+                        />
+                      </svg>
+                    </span>
+                    <div className={s.sheetTitle}>{usd(BEST.price)} held in escrow</div>
+                    <p className={s.sheetNote}>
+                      Collect the phone from {BEST.shop}, then confirm in the
+                      app. That is when they get paid.
+                    </p>
+                    <div className={s.heldSteps}>
+                      <span className={s.heldDone}>Paid</span>
+                      <span>Pickup</span>
+                      <span>Shop paid</span>
+                    </div>
+                  </motion.div>
+                )}
+              </motion.div>
+            </>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );

@@ -1,391 +1,469 @@
-/* Animated request walkthrough (request-scene.tsx). Same plain card as the
-   rest of the page: one border, one accent, no badges. */
+/* The buyer app on a phone (request-scene.tsx). Neutral app chrome, the
+   brand green only for actions and the best offer, shop monograms on the
+   page's own panel tints. */
 
-.wrap {
+.screen {
+  height: 460px;
+  background: var(--bg-raised);
+}
+
+.page {
+  position: absolute;
+  inset: 30px 0 0;
+  padding: 0 0.85rem;
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
 }
 
-.tiltZone {
-  padding: 0.5rem;
-  margin: -0.5rem;
-}
+/* ---------------------------------------------------------------- app bar */
 
-.card {
-  position: relative;
-  border: 1px solid var(--border-default);
-  border-radius: 14px;
+.appBar {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 42px;
+  margin: 0 -0.85rem 0.75rem;
+  padding: 0 0.6rem;
   background: var(--bg-surface);
-  font-size: 0.9rem;
-  box-shadow: 0 22px 44px -30px rgba(0, 30, 0, 0.35);
-  transform-style: preserve-3d;
-  will-change: transform;
-  overflow: hidden;
-  user-select: none;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
-/* ---------------------------------------------------------------- request bar */
-
-.head {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.85rem 0.9rem 0.35rem;
-}
-
-.thumb {
-  flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 8px;
-  object-fit: cover;
-}
-
-.input {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  height: 40px;
-  padding: 0 0.75rem;
-  border: 1px solid var(--border-default);
-  border-radius: 8px;
-  background: var(--bg-canvas);
-  white-space: nowrap;
-  overflow: hidden;
-}
-
-.inputText {
-  font-weight: 600;
+.back {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
   color: var(--text-primary);
 }
 
-.placeholder {
+.back svg {
+  width: 18px;
+  height: 18px;
+}
+
+.appTitle {
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+/* ---------------------------------------------------------------- compose */
+
+.fieldLabel {
+  display: block;
+  margin: 0 0 0.3rem 0.1rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 46px;
+  margin-bottom: 0.8rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  background: var(--bg-surface);
+}
+
+.fieldSmall {
+  min-height: 38px;
+}
+
+.fieldThumb {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  object-fit: cover;
+}
+
+.fieldText {
+  font-size: 0.84rem;
+  font-weight: 550;
+  color: var(--text-primary);
+}
+
+.fieldPlaceholder {
+  font-size: 0.84rem;
   color: var(--text-placeholder);
 }
 
 .caret {
+  display: inline-block;
   width: 1.5px;
-  height: 1.1em;
+  height: 1em;
   margin-left: 1px;
-  background: var(--text-primary);
-  animation: caret 1s steps(1) infinite;
+  vertical-align: -0.15em;
+  background: var(--green-700);
+  animation: blink 1s steps(1) infinite;
 }
 
-@keyframes caret {
+@keyframes blink {
   50% {
     opacity: 0;
   }
 }
 
-.post {
-  flex: none;
-  padding: 0.55rem 0.85rem;
-  border-radius: 8px;
-  font-weight: 600;
-  font-size: 0.85rem;
-  color: var(--text-tertiary);
-  background: var(--bg-sunken);
-  transition: background 0.2s ease, color 0.2s ease;
+.formRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
 }
 
-.postReady {
-  background: var(--text-primary);
-  color: #ffffff;
-}
-
-.sub {
-  padding: 0 0.9rem 0.8rem;
-  font-size: 0.78rem;
-  color: var(--text-tertiary);
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-/* ---------------------------------------------------------------- body */
-
-.body {
-  position: relative;
-  min-height: 196px;
-  padding: 0 0.9rem;
-}
-
-.hint {
-  margin: 0;
-  padding: 1.6rem 0.25rem;
-  text-align: center;
-  color: var(--text-tertiary);
-  font-size: 0.85rem;
-}
-
-.matching {
+.radius {
   display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  padding: 1.5rem 0.25rem;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+
+.radius span {
+  flex: 1;
+  padding: 0.42rem 0;
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  background: var(--bg-surface);
+  font-size: 0.72rem;
+  font-weight: 550;
+  text-align: center;
   color: var(--text-secondary);
 }
 
-.progress {
-  display: block;
-  height: 4px;
-  border-radius: 4px;
-  background: var(--bg-sunken);
-  overflow: hidden;
+.radius .radiusOn {
+  border-color: var(--green-700);
+  background: var(--green-50);
+  color: var(--green-800);
 }
 
-.progressFill {
-  display: block;
-  height: 100%;
-  background: var(--green-600);
-  transform-origin: left center;
+.primary {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 42px;
+  border-radius: 10px;
+  background: var(--action-primary);
+  color: var(--action-primary-text);
+  font-size: 0.84rem;
+  font-weight: 650;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
-.matchNote {
-  font-size: 0.76rem;
+.primaryOff {
+  background: var(--sage-200);
+  color: var(--text-placeholder);
+}
+
+/* ---------------------------------------------------------------- request */
+
+.request {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.6rem;
+  border-radius: 12px;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.requestThumb {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 9px;
+  object-fit: cover;
+}
+
+.requestTitle {
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+
+.requestMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.6rem;
+  margin-top: 0.15rem;
+  font-size: 0.68rem;
   color: var(--text-tertiary);
 }
 
-.bids {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+/* ---------------------------------------------------------------- finding */
+
+.finding {
+  margin-top: 1.4rem;
+  text-align: center;
 }
 
-.bid {
+.findingTitle {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.findingTrack {
+  display: block;
+  height: 4px;
+  margin: 0.7rem 1.5rem 0.5rem;
+  border-radius: 2px;
+  background: var(--sage-200);
+  overflow: hidden;
+}
+
+.findingTrack span {
+  display: block;
+  height: 100%;
+  background: var(--green-700);
+  transform-origin: left center;
+}
+
+.findingNote {
+  font-size: 0.7rem;
+  color: var(--text-tertiary);
+}
+
+/* ---------------------------------------------------------------- offers */
+
+.listHead {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.7rem 0;
+  justify-content: space-between;
+  margin: 1rem 0.1rem 0.45rem;
 }
 
-.bid + .bid {
-  border-top: 1px solid var(--border-subtle);
+.listCount {
+  font-size: 0.78rem;
+  font-weight: 650;
 }
 
-.logo {
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  font-size: 0.7rem;
+  font-weight: 550;
+  color: var(--text-secondary);
+}
+
+.sort svg {
+  width: 14px;
+  height: 14px;
+}
+
+.offers {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.offerBest {
+  border-color: var(--green-300);
+}
+
+.mono {
   flex: none;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  box-shadow: inset 0 0 0 1px rgba(0, 30, 0, 0.06);
 }
 
-.logo svg {
-  width: 20px;
-  height: 20px;
-}
-
-.shop {
+.offerMain {
   flex: 1;
   min-width: 0;
 }
 
-.shopName {
-  font-weight: 600;
-  color: var(--text-primary);
+/* Name and price share the top line; rating, distance and stock get the
+   full width beneath, so nothing is squeezed. */
+.offerTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
 }
 
-.shopMeta {
-  font-size: 0.78rem;
+.offerShop {
+  font-size: 0.8rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.newDot {
+  display: inline-block;
+  margin-left: 0.35rem;
+  vertical-align: 0.1em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green-700);
+}
+
+.offerMeta {
+  display: flex;
+  gap: 0.45rem;
+  margin-top: 0.12rem;
+  font-size: 0.66rem;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.star {
+  color: var(--warning-600);
+  font-weight: 600;
+}
+
+
+.offerPrice {
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+
+/* Full width under the best offer, so the shop details keep their room. */
+.accept {
+  position: relative;
+  flex-basis: 100%;
+  border: 0;
+  border-radius: 8px;
+  background: var(--action-primary);
+  color: var(--action-primary-text);
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.accept:hover {
+  background: var(--action-primary-hover);
+}
+
+/* ---------------------------------------------------------------- sheet */
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: rgba(32, 32, 33, 0.38);
+}
+
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  padding: 0.5rem 1rem 1.6rem;
+  border-radius: 18px 18px 0 0;
+  background: var(--bg-surface);
+  box-shadow: 0 -10px 30px -12px rgba(0, 30, 0, 0.3);
+}
+
+.grabber {
+  display: block;
+  width: 36px;
+  height: 4px;
+  margin: 0 auto 0.85rem;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+
+.sheetTitle {
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.summary {
+  margin: 0.7rem 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.summary div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.76rem;
+}
+
+.summary dt {
   color: var(--text-tertiary);
 }
 
-.priceCol {
-  text-align: right;
+.summary dd {
+  font-weight: 600;
 }
 
-.price {
-  font-weight: 650;
-  color: var(--text-primary);
-  font-variant-numeric: tabular-nums;
-  transition: color 0.3s ease;
-}
-
-.priceLow {
-  color: var(--green-700);
-}
-
-.lowest {
+.sheetNote {
+  margin: 0.2rem 0 0.9rem;
   font-size: 0.72rem;
-  color: var(--green-700);
+  line-height: 1.45;
+  color: var(--text-secondary);
 }
 
 .held {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   text-align: center;
-  gap: 0.35rem;
-  padding: 1.4rem 0.5rem;
+  padding-top: 0.3rem;
 }
 
-.check {
+.heldIcon {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
+  margin: 0 auto 0.6rem;
   border-radius: 50%;
-  background: var(--green-700);
-  margin-bottom: 0.25rem;
+  background: var(--green-50);
+  color: var(--green-800);
 }
 
-.check svg {
-  width: 24px;
-  height: 24px;
+.heldIcon svg {
+  width: 20px;
+  height: 20px;
 }
 
-.heldTitle {
-  font-weight: 680;
-  font-size: 1rem;
-  color: var(--text-primary);
+.held .sheetNote {
+  margin: 0.35rem 0.5rem 0.9rem;
 }
 
-.heldBody {
-  max-width: 30ch;
-  font-size: 0.82rem;
-  color: var(--text-secondary);
-  line-height: 1.45;
-}
-
-/* ---------------------------------------------------------------- footer */
-
-.foot {
-  padding: 0.35rem 0.9rem 0.9rem;
-}
-
-.accept {
-  display: block;
-  width: 100%;
-  padding: 0.7rem 1rem;
-  border: 0;
-  border-radius: 8px;
-  font: inherit;
+/* Paid, pickup, shop paid: a real sequence, so it reads as a tracker. */
+.heldSteps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.3rem;
+  font-size: 0.66rem;
   font-weight: 600;
-  color: #ffffff;
-  background: var(--text-primary);
-  cursor: pointer;
-  transition: background 0.2s ease, opacity 0.2s ease;
+  color: var(--text-tertiary);
 }
 
-.accept:disabled {
-  cursor: default;
-  opacity: 0.35;
+.heldSteps span {
+  padding-top: 0.4rem;
+  border-top: 3px solid var(--sage-200);
 }
 
-.accept[data-state="accepting"],
-.accept[data-state="held"] {
-  opacity: 1;
-  background: var(--green-700);
-}
-
-.accept:not(:disabled):hover {
-  background: var(--green-700);
-}
-
-/* ---------------------------------------------------------------- cursor */
-
-.cursor {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 22px;
-  height: 22px;
-  pointer-events: none;
-  z-index: 2;
-}
-
-.cursor svg {
-  display: block;
-  width: 22px;
-  height: 22px;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
-}
-
-.ripple {
-  position: absolute;
-  top: -10px;
-  left: -10px;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--green-500);
-  z-index: -1;
-}
-
-/* ---------------------------------------------------------------- controls */
-
-.controls {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.steps {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  flex: 1;
-}
-
-.step {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.3rem 0.65rem 0.3rem 0.35rem;
-  border: 1px solid var(--border-default);
-  border-radius: 999px;
-  background: var(--bg-surface);
-  font: inherit;
-  font-size: 0.78rem;
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
-}
-
-.step:hover {
-  border-color: var(--border-strong);
-  color: var(--text-primary);
-}
-
-.stepNum {
-  display: grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  font-size: 0.68rem;
-  font-weight: 700;
-  background: var(--bg-sunken);
-}
-
-.stepOn {
-  border-color: var(--text-primary);
-  color: var(--text-primary);
-}
-
-.stepOn .stepNum {
-  background: var(--text-primary);
-  color: #ffffff;
-}
-
-.pause {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--border-default);
-  border-radius: 50%;
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  cursor: pointer;
-}
-
-.pause svg {
-  width: 14px;
-  height: 14px;
+.heldSteps .heldDone {
+  border-top-color: var(--green-700);
+  color: var(--green-800);
 }
 
 @media (prefers-reduced-motion: reduce) {

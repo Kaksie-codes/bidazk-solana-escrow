@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import SiteHeader from "../site-header";
+import SiteFooter from "../site-footer";
 import EscrowDemo from "./escrow-demo";
 import styles from "./demo.module.css";
 import { PROGRAM_ID, explorerUrl } from "@/lib/escrow/config";
+import SectionLabel from "../section-label";
 
 export const metadata: Metadata = {
   title: "Live escrow demo | Bidazk",
@@ -17,9 +19,7 @@ export default function DemoPage() {
       <SiteHeader current="demo" />
       <main className={`${styles.inner} ${styles.main}`}>
         <section className={styles.intro}>
-          <span className={styles.tag}>
-            <span className={styles.liveDot} /> Live on Solana devnet
-          </span>
+          <SectionLabel icon="live" block>Live on Solana devnet</SectionLabel>
           <h1 className={styles.h1}>
             Pay first without <em>trusting</em> first.
           </h1>
@@ -47,6 +47,7 @@ export default function DemoPage() {
         </section>
         <EscrowDemo />
       </main>
+      <SiteFooter />
     </>
   );
 }

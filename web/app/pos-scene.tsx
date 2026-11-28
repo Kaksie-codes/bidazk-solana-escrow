@@ -6,7 +6,7 @@
 
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
-import { naira, useLoopClock } from "./use-loop-clock";
+import { usd, useLoopClock } from "./use-loop-clock";
 import d from "./devices.module.css";
 import s from "./product-scenes.module.css";
 
@@ -14,10 +14,10 @@ const LOOP = 11500;
 const T = { tap1: 900, offline: 1900, tap2: 2900, charge: 4200, saved: 4500, online: 6600, synced: 8200 };
 
 const ITEMS = [
-  { id: "airpods", name: "AirPods Pro", price: 250000, img: "/demo/products/airpods-pro.jpg" },
-  { id: "jbl", name: "JBL Charge 4", price: 150000, img: "/demo/products/jbl-speaker.jpg" },
-  { id: "watch", name: "GPS smartwatch", price: 350000, img: "/demo/products/smartwatch.jpg" },
-  { id: "iphone", name: "iPhone X", price: 310000, img: "/demo/products/iphone-x.jpg" },
+  { id: "airpods", name: "AirPods Pro", price: 160, img: "/demo/products/airpods-pro.jpg" },
+  { id: "jbl", name: "JBL Charge 4", price: 100, img: "/demo/products/jbl-speaker.jpg" },
+  { id: "watch", name: "GPS smartwatch", price: 230, img: "/demo/products/smartwatch.jpg" },
+  { id: "iphone", name: "iPhone X", price: 200, img: "/demo/products/iphone-x.jpg" },
 ];
 
 export default function PosScene() {
@@ -65,7 +65,7 @@ export default function PosScene() {
                 <div key={i.id} className={`${s.posTile} ${pressed ? s.posTilePressed : ""}`}>
                   <Image src={i.img} alt="" width={160} height={120} sizes="110px" className={s.posImg} />
                   <span className={s.posName}>{i.name}</span>
-                  <span className={s.posPrice}>{naira(i.price)}</span>
+                  <span className={s.posPrice}>{usd(i.price)}</span>
                   {pressed && <span className={d.tap} style={{ left: "50%", top: "40%" }} />}
                 </div>
               );
@@ -84,7 +84,7 @@ export default function PosScene() {
                     exit={{ opacity: 0 }}
                   >
                     <span>{i.name}</span>
-                    <span className={s.fig}>{naira(i.price)}</span>
+                    <span className={s.fig}>{usd(i.price)}</span>
                   </motion.li>
                 ))}
               </AnimatePresence>
@@ -92,10 +92,10 @@ export default function PosScene() {
             </ul>
             <div className={s.posTotal}>
               <span>Total</span>
-              <span className={s.fig}>{naira(total)}</span>
+              <span className={s.fig}>{usd(total)}</span>
             </div>
             <span className={`${s.posCharge} ${saved ? s.posChargeDone : ""}`}>
-              {saved ? "✓ Paid · receipt sent" : `Charge ${naira(total)}`}
+              {saved ? "✓ Paid · receipt sent" : `Charge ${usd(total)}`}
               {t >= T.charge && t < T.charge + 500 && <span className={d.tap} style={{ left: "50%", top: "50%" }} />}
             </span>
             <AnimatePresence>

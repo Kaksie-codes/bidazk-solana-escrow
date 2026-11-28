@@ -1,8 +1,9 @@
 "use client";
 
 /* The hero's three audiences under one fixed headline. The tabs rotate every
-   few seconds, a lighter sweep across the green pill showing the timer, and stop for good as soon as the
-   visitor hovers, focuses or clicks, so nobody loses a line mid-sentence.
+   few seconds, a lighter sweep across the green pill showing the timer. They
+   pause while the visitor hovers or focuses them, so nobody loses a line
+   mid-sentence, and stop for good once a tab is clicked.
    Buyers come first: that is where the live escrow is. Every button goes
    somewhere real. */
 
@@ -40,7 +41,7 @@ const TABS = [
   {
     id: "brands",
     label: "For brands",
-    line: "See what Nigeria asks for and cannot find, by area and by price. Real demand from real requests, not surveys.",
+    line: "See what buyers in every market ask for and cannot find, by area and by price. Real demand from real requests, not surveys.",
     primary: { label: "See the demand data", href: "#brands" },
     secondary: { label: "Read the pitch", href: "/pitch" },
     note: "Only ever aggregated and anonymised.",
@@ -50,9 +51,13 @@ const TABS = [
 export default function HeroTabs() {
   const reduced = useReducedMotion();
   const [active, setActive] = useState(0);
-  /* Any interaction stops the rotation for the rest of the visit. */
+  /* Choosing a tab stops the rotation for the rest of the visit. Hover and
+     keyboard focus only pause it: after a refresh the cursor is often
+     already resting over the hero, and that alone must not end it. */
   const [held, setHeld] = useState(false);
-  const rotating = !held && !reduced;
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const rotating = !held && !hovered && !focused && !reduced;
 
   useEffect(() => {
     if (!rotating) return;
@@ -65,8 +70,12 @@ export default function HeroTabs() {
   return (
     <div
       className={styles.wrap}
-      onPointerEnter={() => setHeld(true)}
-      onFocusCapture={() => setHeld(true)}
+      onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
+      }}
     >
       <LayoutGroup>
         <div className={styles.tabs} role="tablist" aria-label="Who Bidazk is for">

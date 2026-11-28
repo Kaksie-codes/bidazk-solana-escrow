@@ -1,513 +1,388 @@
 "use client";
 
-/* "Buyers ask. Shops bid." as one looping scene under the hero.
+/* "Buyers ask. Shops bid." as one looping scene under the hero. It shows
+   reach: a buyer posts one request, the shops within 10 km hear first, a
+   farther shop can still bid, and every bid lands on the map as a price
+   bubble. Distance is the buyer's preference, not a wall: they can still
+   buy from a shop outside it. Choosing an offer and
+   paying into escrow is the next panel's job, so this scene stops at
+   "4 offers, lowest $150".
 
-   Left, a phone: the buyer types a request and posts it. Right, a map of
-   Lagos: the request ripples out from the buyer, shops inside the 10 km
-   radius light up and bid, one of them through its agent while the shop is
-   closed. The buyer accepts the lowest bid and the money is held in escrow
-   on Solana, not paid to the shop.
+   The phone overlaps the map's left edge, like a ride-hailing product shot.
+   One clock drives both, so they always agree.
 
-   One clock drives everything, so the phone and the map always agree.
-   Illustrative: invented shops with their own simple marks. */
+   Illustrative: an unnamed city and invented shops, shown as monograms. */
 
-import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import styles from "./market-scene.module.css";
+import { AnimatePresence, motion } from "motion/react";
+import { useLoopClock } from "./use-loop-clock";
+import d from "./devices.module.css";
+import rs from "./request-scene.module.css";
+import s from "./market-scene.module.css";
 
-const LOOP_MS = 12500;
 const QUERY = "iPhone 8 Plus, 64GB";
+const TYPE_MS = 70;
+const LOOP = 13500;
 
 /* Milestones on the clock, in ms. */
 const T = {
-  type: 500,
-  post: 2000,
-  sent: 2250,
-  pins: [3000, 3400, 3800],
-  bids: [4700, 5500, 6300],
-  sort: 7100,
-  tap: 7800,
-  lock: 8000,
-  held: 9000,
+  typeStart: 500,
+  tapPost: 2400,
+  sent: 2700,
+  /* Nearby shops hear first; the far one a moment later. */
+  pins: [3300, 3650, 4000, 4700],
+  bids: [4900, 5800, 6700, 7600],
+  lowest: 8500,
 };
+/* Reduced motion: every bid in, the lowest marked. */
+const STILL = 9500;
 
-/* Map space is a 600 x 460 box; pins are placed in it. */
-const BUYER = { x: 262, y: 214 };
+/* Map space is an 800 x 480 box; everything on it is placed in that box. */
+const W = 800;
+const H = 480;
+const YOU = { x: 440, y: 236 };
 const RADIUS = 150;
 
 type Shop = {
   id: string;
   name: string;
-  area: string;
+  initials: string;
   x: number;
   y: number;
-  color: string;
-  mark: string;
-  price?: number;
-  km?: string;
+  price: number;
   agent?: boolean;
+  /* Outside the buyer's radius: hears later, can still bid and still win. */
+  away?: string;
 };
 
+/* In range, in the order they are notified and bid. */
 const SHOPS: Shop[] = [
-  { id: "palace", name: "Phone Palace", area: "Allen Avenue", x: 356, y: 150, color: "#1d4ed8", mark: "M4 17h16l-1.5-9-4 4L12 6l-2.5 6-4-4L4 17zm0 2h16v2H4z", price: 234500, km: "4.1" },
-  { id: "bimbo", name: "Bimbo Stores", area: "Ogba", x: 182, y: 120, color: "#be123c", mark: "M7 8V7a5 5 0 0 1 10 0v1h2l-1 13H6L5 8h2zm2 0h6V7a3 3 0 0 0-6 0v1z", price: 238000, km: "8.2", agent: true },
-  { id: "ade", name: "Ade Gadgets", area: "Computer Village", x: 318, y: 278, color: "#f59e0b", mark: "M13 3 6 13h5l-1 8 7-10h-5l1-8z", price: 230000, km: "2.4" },
+  { id: "palace", name: "Phone Palace", initials: "PP", x: 536, y: 150, price: 152 },
+  { id: "bimbo", name: "Bimbo Stores", initials: "BS", x: 338, y: 160, price: 155, agent: true },
+  { id: "ade", name: "Ade Gadgets", initials: "AG", x: 506, y: 318, price: 150 },
+  { id: "kola", name: "Kola Phones", initials: "KP", x: 690, y: 92, price: 154, away: "12 km away" },
 ];
+const NEARBY = SHOPS.filter((shop) => !shop.away).length;
+const LOWEST = SHOPS[2];
 
-/* Out of range: they never hear about this request. */
+/* Other shops that do not stock this model: background pins only. */
 const FAR = [
-  { name: "Yaba", x: 470, y: 330 },
-  { name: "Festac", x: 88, y: 372 },
-  { name: "Ilupeju", x: 560, y: 180 },
+  { x: 214, y: 120 },
+  { x: 250, y: 396 },
+  { x: 726, y: 360 },
+  { x: 640, y: 440 },
 ];
 
-const naira = (n: number) => `₦${n.toLocaleString("en-NG")}`;
-const pct = (v: number, of: number) => `${(v / of) * 100}%`;
+const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
+const px = (v: number) => `${(v / W) * 100}%`;
+const py = (v: number) => `${(v / H) * 100}%`;
 
-function Mark({ shop, size = 34 }: { shop: Shop; size?: number }) {
+function Tap({ at, t }: { at: number; t: number }) {
+  return t >= at && t < at + 450 ? <span className={d.tap} style={{ left: "50%", top: "50%" }} /> : null;
+}
+
+function Check({ on }: { on: boolean }) {
   return (
-    <span className={styles.mark} style={{ background: shop.color, width: size, height: size }} aria-hidden="true">
-      <svg viewBox="0 0 24 24">
-        <path d={shop.mark} fill="#ffffff" />
-      </svg>
+    <span className={`${s.check} ${on ? s.checkOn : ""}`} aria-hidden="true">
+      {on && (
+        <svg viewBox="0 0 24 24">
+          <path d="M5 12.5 10 17l9-10" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      )}
     </span>
   );
 }
 
 export default function MarketScene() {
-  const reduced = useReducedMotion();
-  const [clock, setClock] = useState(0);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const visible = useRef(true);
+  const { ref, t, reduced } = useLoopClock(LOOP, STILL);
 
-  /* Run only while on screen. */
-  useEffect(() => {
-    const el = rootRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => (visible.current = e.isIntersecting), { threshold: 0.2 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
+  const typed = Math.max(0, Math.min(QUERY.length, Math.floor((t - T.typeStart) / TYPE_MS)));
+  const composing = t < T.sent;
+  const notified = T.pins.filter((at) => t >= at).length;
+  const bids = T.bids.filter((at) => t >= at).length;
+  const lowestShown = t >= T.lowest;
+  const offersIn = SHOPS.slice(0, bids);
+  const lowestSoFar = offersIn.length ? Math.min(...offersIn.map((o) => o.price)) : 0;
 
-  useEffect(() => {
-    if (reduced) return;
-    const id = setInterval(() => {
-      if (visible.current) setClock((c) => (c + 100) % LOOP_MS);
-    }, 100);
-    return () => clearInterval(id);
-  }, [reduced]);
+  const farBid = bids === SHOPS.length;
 
-  /* Reduced motion: one still frame with every bid in and the deal held. */
-  const now = reduced ? T.held + 500 : clock;
-
-  const typed = Math.max(0, Math.min(QUERY.length, Math.floor((now - T.type) / 65)));
-  const composing = now < T.sent;
-  const pinsLit = T.pins.filter((t) => now >= t).length;
-  const bidsIn = T.bids.filter((t) => now >= t).length;
-  const sorted = now >= T.sort;
-  const locking = now >= T.lock && now < T.held;
-  const held = now >= T.held;
-  const accepted = now >= T.lock;
-
-  const arrived = SHOPS.slice(0, bidsIn);
-  const list = sorted ? [...arrived].sort((a, b) => (a.price ?? 0) - (b.price ?? 0)) : arrived;
-  const best = SHOPS.find((s) => s.id === "ade")!;
+  const caption = composing
+    ? "A buyer asks once."
+    : bids === 0
+      ? "Shops within 10 km hear first."
+      : farBid && !lowestShown
+        ? "A shop 12 km away bids too. The buyer can still pick it."
+        : !lowestShown
+          ? "They bid against each other. One shop is closed; its agent bids anyway."
+          : "Four offers in seconds. The buyer picks next.";
 
   return (
-    <div ref={rootRef} className={styles.scene} aria-label="A buyer asks for an iPhone and three nearby shops bid">
-      {/* ------------------------------------------------ phone */}
-      <div className={styles.phone}>
-        <div className={styles.screen}>
-          <div className={styles.statusBar}>
-            <span>2:14</span>
-            <span className={styles.notch} />
-            <span className={styles.statusIcons} aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </span>
-          </div>
-
-          <AnimatePresence mode="wait" initial={false}>
-            {composing ? (
-              <motion.div
-                key="compose"
-                className={styles.app}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0, x: -20 }}
-                transition={{ duration: 0.25 }}
-              >
-                <div className={styles.appTitle}>What do you want?</div>
-                <div className={styles.field}>
-                  {typed > 0 ? (
-                    <span className={styles.fieldText}>{QUERY.slice(0, typed)}</span>
-                  ) : (
-                    <span className={styles.fieldPlaceholder}>Describe the item</span>
-                  )}
-                  <span className={styles.caret} />
-                </div>
-                <div className={styles.chips}>
-                  <span>Under ₦240,000</span>
-                  <span>Within 10 km</span>
-                  <span>Ikeja</span>
-                </div>
-                <div className={styles.nearby}>
-                  <span className={styles.nearbyMarks}>
-                    {SHOPS.map((s) => (
-                      <Mark key={s.id} shop={s} size={22} />
-                    ))}
-                  </span>
-                  <span>
-                    <span className={styles.nearbyTitle}>14 phone shops near you</span>
-                    <span className={styles.nearbyMeta}>They bid. You pick.</span>
-                  </span>
-                </div>
-                <div className={styles.appSpacer} />
-                <p className={styles.escrowNote}>
-                  Your money stays in escrow until the item arrives.
-                </p>
-                <span className={`${styles.cta} ${typed === QUERY.length ? styles.ctaReady : ""}`}>
-                  Post request
-                  {now >= T.post && now < T.post + 450 && <span className={styles.tap} />}
-                </span>
-              </motion.div>
-            ) : (
-              <motion.div
-                key="offers"
-                className={styles.app}
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.3 }}
-              >
-                <div className={styles.request}>
-                  <Image
-                    className={styles.requestThumb}
-                    src="/demo/products/iphone-8-plus.jpg"
-                    alt=""
-                    width={80}
-                    height={80}
-                    sizes="40px"
-                  />
-                  <div>
-                    <div className={styles.requestTitle}>{QUERY}</div>
-                    <div className={styles.requestMeta}>Under ₦240,000 · Ikeja</div>
-                  </div>
-                </div>
-
-                {held ? (
-                  <motion.div
-                    className={styles.held}
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ type: "spring", stiffness: 240, damping: 22 }}
-                  >
-                    <span className={styles.heldCheck}>
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <motion.path
-                          d="M5 12.5 10 17l9-10"
-                          fill="none"
-                          stroke="#ffffff"
-                          strokeWidth="2.6"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          initial={{ pathLength: reduced ? 1 : 0 }}
-                          animate={{ pathLength: 1 }}
-                          transition={{ duration: 0.4, delay: 0.1 }}
-                        />
-                      </svg>
-                    </span>
-                    <div className={styles.heldAmount}>{naira(230000)}</div>
-                    <div className={styles.heldTitle}>Held in escrow on Solana</div>
-                    <div className={styles.heldBody}>
-                      Ade Gadgets delivers today. They are paid only when you
-                      confirm the phone arrived.
-                    </div>
-                  </motion.div>
-                ) : (
-                  <>
-                    <div className={styles.listHead}>
-                      {bidsIn === 0 ? (
-                        <span className={styles.searching}>
-                          <span className={styles.spinner} /> Finding shops near you
-                        </span>
-                      ) : (
-                        <span>
-                          {bidsIn} offer{bidsIn === 1 ? "" : "s"}
-                          {sorted && " · lowest first"}
-                        </span>
-                      )}
-                    </div>
-                    {bidsIn === 0 && (
-                      <div className={styles.skeletons} aria-hidden="true">
-                        {[0, 1, 2].map((i) => (
-                          <span key={i} className={styles.skeleton}>
-                            <i />
-                            <span>
-                              <i />
-                              <i />
-                            </span>
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                    <ul className={styles.bids}>
-                      <AnimatePresence initial={false}>
-                        {list.map((s) => {
-                          const isBest = sorted && s.id === best.id;
-                          return (
-                            <motion.li
-                              key={s.id}
-                              layout
-                              className={`${styles.bid} ${isBest ? styles.bidBest : ""}`}
-                              initial={{ opacity: 0, y: 16, scale: 0.97 }}
-                              animate={{ opacity: 1, y: 0, scale: 1 }}
-                              transition={{ type: "spring", stiffness: 300, damping: 26 }}
-                            >
-                              <Mark shop={s} size={30} />
-                              <div className={styles.bidText}>
-                                <div className={styles.bidName}>{s.name}</div>
-                                <div className={styles.bidMeta}>
-                                  {s.agent ? "Closed · agent bid" : `${s.km} km away`}
-                                </div>
-                              </div>
-                              <div className={`${styles.bidPrice} ${isBest ? styles.bidPriceBest : ""}`}>
-                                {naira(s.price ?? 0)}
-                              </div>
-                            </motion.li>
-                          );
-                        })}
-                      </AnimatePresence>
-                    </ul>
-                    <div className={styles.appSpacer} />
-                    <span className={`${styles.cta} ${sorted ? styles.ctaReady : ""} ${locking ? styles.ctaLocking : ""}`}>
-                      {locking ? "Locking ₦230,000…" : sorted ? `Accept ${naira(230000)}` : "Waiting for offers"}
-                      {now >= T.tap && now < T.tap + 450 && <span className={styles.tap} />}
-                    </span>
-                  </>
-                )}
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      </div>
-
+    <div ref={ref} className={s.scene} aria-label="A buyer posts one request; nearby shops and one farther shop bid on it">
       {/* ------------------------------------------------ map */}
-      <div className={styles.map}>
-        <svg className={styles.mapArt} viewBox="0 0 600 460" aria-hidden="true">
+      {/* The frame crops; the map inside keeps its 5:3 shape so pins stay on
+          their streets. On phones the frame zooms in on the search circle. */}
+      <div className={s.mapFrame}>
+      <div className={s.map}>
+        <svg className={s.mapArt} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
           <defs>
-            {/* City texture: small building blocks, repeated under the roads. */}
-            <pattern id="ms-blocks" width="46" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
-              <rect x="3" y="3" width="17" height="12" rx="2" className={styles.block} />
-              <rect x="24" y="3" width="19" height="12" rx="2" className={styles.block} />
-              <rect x="3" y="19" width="11" height="12" rx="2" className={styles.block} />
-              <rect x="18" y="19" width="25" height="12" rx="2" className={styles.block} />
+            <pattern id="ms-blocks" width="38" height="30" patternUnits="userSpaceOnUse" patternTransform="rotate(-6)">
+              <rect x="3" y="3" width="14" height="10" rx="1.5" className={s.block} />
+              <rect x="21" y="3" width="14" height="10" rx="1.5" className={s.block} />
+              <rect x="3" y="17" width="9" height="10" rx="1.5" className={s.block} />
+              <rect x="16" y="17" width="19" height="10" rx="1.5" className={s.block} />
             </pattern>
-            <linearGradient id="ms-water" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#d7e8ee" />
-              <stop offset="1" stopColor="#bfd9e2" />
-            </linearGradient>
-            <path id="ms-ikorodu" d="M-10 52 C 140 112, 230 176, 300 246 S 430 360, 610 404" />
-            <path id="ms-allen" d="M392 10 C 372 130, 340 214, 384 320" />
-            <path id="ms-awolowo" d="M110 10 C 146 150, 196 276, 168 452" />
+            <path id="ms-ring" d="M-10 360 C 160 330, 300 280, 430 236 S 650 150, 810 110" />
+            <path id="ms-market" d="M300 -10 C 318 120, 340 300, 372 490" />
+            <path id="ms-station" d="M-10 196 C 200 210, 420 190, 810 214" />
           </defs>
 
-          {/* Land and city blocks */}
-          <rect width="600" height="460" className={styles.land} />
-          <rect width="600" height="460" fill="url(#ms-blocks)" />
+          {/* Land, buildings, parks, water */}
+          <rect width={W} height={H} className={s.land} />
+          <rect width={W} height={H} fill="url(#ms-blocks)" />
+          <path d="M560 40 c 40 -20 104 -6 112 30 c 8 34 -30 56 -74 52 c -44 -4 -72 -56 -38 -82z" className={s.park} />
+          <path d="M140 260 c 26 -18 74 -10 80 14 c 6 24 -22 42 -52 38 c -30 -4 -48 -36 -28 -52z" className={s.park} />
+          <path d="M800 300 C 720 330, 660 380, 640 420 S 600 470, 590 490 L 810 490 Z" className={s.water} />
 
-          {/* Parks */}
-          <path d="M432 132 c 26 -16 70 -10 80 14 c 10 24 -12 46 -44 46 c -32 0 -58 -38 -36 -60z" className={styles.park} />
-          <path d="M60 248 c 18 -14 52 -10 58 8 c 6 18 -14 34 -36 32 c -22 -2 -38 -26 -22 -40z" className={styles.park} />
-
-          {/* Lagoon, shoreline and bridge */}
-          <path
-            d="M0 400 C 90 370, 160 410, 250 395 S 420 350, 480 380 S 570 440, 600 420 L 600 460 L 0 460 Z"
-            fill="url(#ms-water)"
-          />
-          <path
-            d="M0 400 C 90 370, 160 410, 250 395 S 420 350, 480 380 S 570 440, 600 420"
-            className={styles.shore}
-          />
-          <path d="M470 372 C 486 400, 500 428, 512 462" className={styles.bridgeCase} />
-          <path d="M470 372 C 486 400, 500 428, 512 462" className={styles.bridge} />
-
-          {/* Side streets */}
-          <g className={styles.street}>
-            <path d="M0 150 C 90 140, 170 160, 250 150" />
-            <path d="M0 300 C 110 288, 210 300, 330 286" />
-            <path d="M210 10 C 216 90, 232 170, 262 214" />
-            <path d="M262 214 C 300 236, 340 236, 420 224" />
-            <path d="M300 10 C 296 70, 300 120, 320 170" />
-            <path d="M470 110 C 500 190, 520 250, 600 290" />
-            <path d="M420 224 C 470 214, 540 206, 600 210" />
-            <path d="M250 330 C 260 360, 270 380, 280 398" />
-            <path d="M40 200 C 70 230, 80 270, 86 320" />
-            <path d="M500 20 C 494 70, 486 100, 470 110" />
-            <path d="M330 286 C 360 300, 380 320, 384 320" />
+          {/* Streets: white with a hairline casing, the way map tiles draw them */}
+          <g className={s.streetCase}>
+            <path d="M0 96 C 200 90, 420 70, 800 60" />
+            <path d="M0 290 C 160 300, 300 330, 520 400" />
+            <path d="M120 0 C 150 150, 170 330, 190 480" />
+            <path d="M470 0 C 476 120, 470 300, 500 480" />
+            <path d="M620 0 C 610 140, 640 260, 700 330" />
+            <path d="M380 236 C 420 280, 460 300, 560 300 S 700 280, 800 260" />
+          </g>
+          <g className={s.street}>
+            <path d="M0 96 C 200 90, 420 70, 800 60" />
+            <path d="M0 290 C 160 300, 300 330, 520 400" />
+            <path d="M120 0 C 150 150, 170 330, 190 480" />
+            <path d="M470 0 C 476 120, 470 300, 500 480" />
+            <path d="M620 0 C 610 140, 640 260, 700 330" />
+            <path d="M380 236 C 420 280, 460 300, 560 300 S 700 280, 800 260" />
           </g>
 
-          {/* Main roads */}
-          <use href="#ms-awolowo" className={styles.roadCase} />
-          <use href="#ms-awolowo" className={styles.road} />
-          <use href="#ms-allen" className={styles.roadCase} />
-          <use href="#ms-allen" className={styles.road} />
-          {/* Expressway, yellow like a real map */}
-          <use href="#ms-ikorodu" className={styles.highwayCase} />
-          <use href="#ms-ikorodu" className={styles.highway} />
+          {/* Main roads, then the ring road in pale yellow like a real map */}
+          <use href="#ms-market" className={s.roadCase} />
+          <use href="#ms-market" className={s.road} />
+          <use href="#ms-station" className={s.roadCase} />
+          <use href="#ms-station" className={s.road} />
+          <use href="#ms-ring" className={s.arterialCase} />
+          <use href="#ms-ring" className={s.arterial} />
 
-          {/* Road names */}
-          <text className={styles.roadName} dy="-7">
-            <textPath href="#ms-ikorodu" startOffset="8%">Ikorodu Road</textPath>
+          {/* Labels: sentence case, quiet, like map tiles */}
+          <text className={s.roadName} dy="-8">
+            <textPath href="#ms-ring" startOffset="62%">Ring Road</textPath>
           </text>
-          <text className={styles.roadName} dy="-6">
-            <textPath href="#ms-allen" startOffset="12%">Allen Avenue</textPath>
+          <text className={s.roadName} dy="-6">
+            <textPath href="#ms-market" startOffset="70%">Market Street</textPath>
           </text>
-          <text className={styles.roadName} dy="-6">
-            <textPath href="#ms-awolowo" startOffset="62%">Obafemi Awolowo Way</textPath>
+          <text className={s.roadName} dy="-6">
+            <textPath href="#ms-station" startOffset="74%">Station Road</textPath>
           </text>
+          <text x="560" y="250" className={s.district}>Market District</text>
+          <text x="232" y="58" className={s.district}>North Hills</text>
+          <text x="556" y="130" className={s.district}>Old Town</text>
+          <text x="680" y="452" className={s.waterName}>River</text>
 
-          {/* Area names */}
-          <text x="226" y="262" className={styles.area}>IKEJA</text>
-          <text x="440" y="96" className={styles.area}>MARYLAND</text>
-          <text x="34" y="190" className={styles.area}>AGEGE</text>
-          <text x="470" y="262" className={styles.area}>YABA</text>
-          <text x="330" y="430" className={styles.areaWater}>LAGOS LAGOON</text>
-
-          {/* North arrow */}
-          <g transform="translate(28 34)" className={styles.compass}>
-            <circle r="14" />
-            <path d="M0 -9 L5 5 L0 2 L-5 5 Z" />
-            <text y="-17" textAnchor="middle">N</text>
-          </g>
-
-          {/* Delivery route, once the buyer accepts */}
-          {accepted && (
-            <path
-              key={`route-${Math.floor(clock / LOOP_MS)}`}
-              d="M318 278 C 300 262, 290 250, 282 240 S 268 222, 262 214"
-              className={`${styles.route} ${reduced ? "" : styles.routeDraw}`}
-            />
-          )}
-
-          {/* Search radius */}
-          {pinsLit > 0 || now >= T.sent ? (
-            <circle cx={BUYER.x} cy={BUYER.y} r={RADIUS} className={styles.radius} />
-          ) : null}
-          {/* Ripples while the request goes out */}
-          {!reduced && now >= T.sent && now < T.pins[2] + 600 && (
-            <>
-              <circle key={`r1-${Math.floor(now / 1200)}`} cx={BUYER.x} cy={BUYER.y} r={RADIUS} className={styles.ripple} />
-              <circle key={`r2-${Math.floor((now + 600) / 1200)}`} cx={BUYER.x} cy={BUYER.y} r={RADIUS} className={`${styles.ripple} ${styles.rippleLate}`} />
-            </>
+          {/* Search radius and the ripple as the request goes out */}
+          {t >= T.sent && <circle cx={YOU.x} cy={YOU.y} r={RADIUS} className={s.radius} />}
+          {!reduced && t >= T.sent && t < T.pins[2] + 700 && (
+            <circle key={`ripple-${Math.floor(t / LOOP)}`} cx={YOU.x} cy={YOU.y} r={RADIUS} className={s.ripple} />
           )}
         </svg>
 
-        {/* Radius label */}
-        {now >= T.sent && (
-          <span
-            className={styles.radiusLabel}
-            style={{ left: pct(BUYER.x - RADIUS * 0.71, 600), top: pct(BUYER.y + RADIUS * 0.71, 460) }}
-          >
+        {/* Radius label on the circle's edge */}
+        {t >= T.sent && (
+          <span className={s.radiusLabel} style={{ left: px(YOU.x), top: py(YOU.y + RADIUS) }}>
             10 km
           </span>
         )}
 
-        {/* Out-of-range shops */}
-        {FAR.map((f) => (
-          <span key={f.name} className={styles.farPin} style={{ left: pct(f.x, 600), top: pct(f.y, 460) }}>
-            <span className={styles.farDot} />
-            {now >= T.sent && <span className={styles.farLabel}>too far</span>}
-          </span>
+        {/* Shops out of range: plain grey pins that never light up */}
+        {FAR.map((f, i) => (
+          <span key={i} className={s.farPin} style={{ left: px(f.x), top: py(f.y) }} aria-hidden="true" />
         ))}
 
-        {/* Shops in range */}
-        {SHOPS.map((s, i) => {
-          const lit = i < pinsLit;
-          const bidding = i < bidsIn;
-          const won = accepted && s.id === best.id;
-          const lost = accepted && s.id !== best.id;
+        {/* Shops in range: a teardrop pin, replaced by a price bubble when they bid */}
+        {SHOPS.map((shop, i) => {
+          const lit = i < notified;
+          const bid = i < bids;
+          const isLowest = lowestShown && shop === LOWEST;
           return (
-            <div
-              key={s.id}
-              className={`${styles.shopPin} ${lit ? styles.shopLit : ""} ${lost ? styles.shopLost : ""}`}
-              style={{ left: pct(s.x, 600), top: pct(s.y, 460) }}
-            >
-              <motion.span
-                animate={lit ? { scale: [0.6, 1.15, 1] } : { scale: 1 }}
-                transition={{ duration: 0.45 }}
-                className={`${styles.shopMarkWrap} ${won ? styles.shopWon : ""}`}
-              >
-                <Mark shop={s} size={30} />
-              </motion.span>
-              <span className={styles.shopName}>{s.name}</span>
-
-              <AnimatePresence>
-                {bidding && !accepted && (
+            <div key={shop.id} className={s.anchor} style={{ left: px(shop.x), top: py(shop.y) }}>
+              <AnimatePresence mode="popLayout" initial={false}>
+                {!bid ? (
                   <motion.span
-                    className={styles.bubble}
-                    initial={{ opacity: 0, y: 8, scale: 0.9 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ type: "spring", stiffness: 320, damping: 24 }}
+                    key="pin"
+                    className={`${s.pin} ${lit ? s.pinLit : ""}`}
+                    initial={false}
+                    animate={lit && !reduced ? { y: [0, -10, 0] } : { y: 0 }}
+                    exit={{ opacity: 0, scale: 0.6 }}
+                    transition={{ duration: 0.4 }}
                   >
-                    {s.agent && <span className={styles.agentTag}>Agent</span>}
-                    {naira(s.price ?? 0)}
+                    <svg viewBox="0 0 28 36" aria-hidden="true">
+                      <path d="M14 35C14 35 2 22 2 13.5a12 12 0 0 1 24 0C26 22 14 35 14 35Z" />
+                    </svg>
+                    <span className={s.pinText}>{shop.initials}</span>
+                  </motion.span>
+                ) : (
+                  <motion.span
+                    key="bubble"
+                    className={`${s.bubble} ${isLowest ? s.bubbleLowest : ""}`}
+                    initial={{ opacity: 0, scale: 0.7, y: 6 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    transition={{ type: "spring", stiffness: 380, damping: 24 }}
+                  >
+                    {shop.agent && <span className={s.agentTag}>Agent</span>}
+                    <span className="figure">{usd(shop.price)}</span>
                   </motion.span>
                 )}
               </AnimatePresence>
+              {bid && (
+                <span className={s.bubbleMeta}>
+                  {isLowest ? "Lowest" : shop.agent ? "Shop closed" : shop.away ?? shop.name}
+                </span>
+              )}
             </div>
           );
         })}
 
         {/* The buyer */}
-        <div className={styles.buyerPin} style={{ left: pct(BUYER.x, 600), top: pct(BUYER.y, 460) }}>
-          {!reduced && <span className={styles.buyerHalo} aria-hidden="true" />}
-          <span className={styles.buyerDot}>You</span>
+        <div className={s.you} style={{ left: px(YOU.x), top: py(YOU.y) }}>
+          {!reduced && <span className={s.youHalo} aria-hidden="true" />}
+          <span className={s.youDot} />
         </div>
 
-        {/* Escrow, once accepted */}
-        <AnimatePresence>
-          {accepted && (
-            <motion.div
-              className={styles.vault}
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ type: "spring", stiffness: 260, damping: 24 }}
-            >
-              <span className={styles.vaultIcon} aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                  <path
-                    d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1zm2 0h6V7a3 3 0 0 0-6 0v3z"
-                    fill="currentColor"
-                  />
-                </svg>
-              </span>
-              <span>
-                <span className={styles.vaultTitle}>{held ? "Held on Solana" : "Locking…"}</span>
-                <span className={styles.vaultAmount}>{naira(230000)}</span>
-              </span>
-            </motion.div>
-          )}
-        </AnimatePresence>
+      </div>
 
-        <div className={styles.scale} aria-hidden="true">
-          <span className={styles.scaleBar} />
-          <span>2 km</span>
-        </div>
-        <span className={styles.mapNote}>Illustrative map</span>
-
-        <span className={styles.mapCaption}>
-          {now < T.sent
-            ? "A buyer in Ikeja asks once."
-            : bidsIn === 0
-              ? "Only shops within 10 km hear about it."
-              : !accepted
-                ? "They bid against each other. One is closed; its agent bids anyway."
-                : "The money waits in escrow, not with the shop."}
+        <span className={s.caption} aria-live="polite">
+          {caption}
         </span>
+
+        <span className={s.attribution}>Illustrative map</span>
+      </div>
+
+      {/* ------------------------------------------------ phone */}
+      <div className={s.phoneSlot}>
+        <div className={`${d.phone} ${d.phoneFull}`}>
+          <div className={`${d.phoneScreen} ${rs.screen} ${s.screen}`}>
+            <div className={d.statusBar}>
+              <span>9:41</span>
+              <span className={d.notch} />
+              <span className={d.bars}>
+                <i />
+                <i />
+                <i />
+              </span>
+            </div>
+
+            <AnimatePresence mode="wait" initial={false}>
+              {composing ? (
+                <motion.div
+                  key="compose"
+                  className={rs.page}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0, x: -24 }}
+                  transition={{ duration: 0.25 }}
+                >
+                  <div className={rs.appBar}>
+                    <span className={rs.appTitle}>New request</span>
+                  </div>
+
+                  <label className={rs.fieldLabel}>What do you want?</label>
+                  <div className={rs.field}>
+                    <Image className={rs.fieldThumb} src="/demo/products/iphone-8-plus.jpg" alt="" width={64} height={64} />
+                    <span className={typed ? rs.fieldText : rs.fieldPlaceholder}>
+                      {typed ? QUERY.slice(0, typed) : "Item, model, size"}
+                      {typed < QUERY.length && <i className={rs.caret} />}
+                    </span>
+                  </div>
+
+                  <div className={rs.formRow}>
+                    <div>
+                      <label className={rs.fieldLabel}>Budget</label>
+                      <div className={`${rs.field} ${rs.fieldSmall}`}>
+                        <span className={rs.fieldText}>$160</span>
+                      </div>
+                    </div>
+                    <div>
+                      <label className={rs.fieldLabel}>Within</label>
+                      <div className={`${rs.field} ${rs.fieldSmall}`}>
+                        <span className={rs.fieldText}>10 km</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className={s.spacer} />
+                  <div className={s.foot}>
+                    <span className={`${rs.primary} ${typed < QUERY.length ? rs.primaryOff : ""}`}>
+                      Post request
+                      <Tap at={T.tapPost} t={t} />
+                    </span>
+                  </div>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="live"
+                  className={rs.page}
+                  initial={{ opacity: 0, x: 24 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.25 }}
+                >
+                  <div className={rs.appBar}>
+                    <span className={rs.appTitle}>Your request</span>
+                    <span className={s.liveTag}>Live</span>
+                  </div>
+
+                  <div className={rs.request}>
+                    <Image className={rs.requestThumb} src="/demo/products/iphone-8-plus.jpg" alt="" width={88} height={88} />
+                    <div>
+                      <div className={rs.requestTitle}>{QUERY}</div>
+                      <div className={rs.requestMeta}>
+                        <span>Budget $160</span>
+                        <span>Within 10 km</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Progress: a real sequence, so a checklist */}
+                  <ul className={s.progress}>
+                    <li>
+                      <Check on />
+                      Request posted
+                    </li>
+                    <li className={notified ? undefined : s.pending}>
+                      <Check on={notified >= NEARBY} />
+                      {notified >= NEARBY ? "Sent to shops nearby" : "Sending to shops nearby"}
+                    </li>
+                    <li className={bids ? undefined : s.pending}>
+                      <Check on={bids > 0} />
+                      {bids ? "Shops are bidding" : "Waiting for bids"}
+                    </li>
+                  </ul>
+
+                  <div className={s.tally}>
+                    <div>
+                      <span className={s.tallyLabel}>Offers</span>
+                      <span className={`${s.tallyValue} figure`}>{bids}</span>
+                    </div>
+                    <div>
+                      <span className={s.tallyLabel}>Lowest so far</span>
+                      <span className={`${s.tallyValue} figure`}>{bids ? usd(lowestSoFar) : "–"}</span>
+                    </div>
+                  </div>
+
+                  <div className={s.spacer} />
+                  <div className={s.foot}>
+                    <span className={`${rs.primary} ${lowestShown ? "" : rs.primaryOff}`}>Compare offers</span>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -1,20 +1,15 @@
 import type { Metadata } from "next";
-import { Fraunces, Archivo, IBM_Plex_Mono } from "next/font/google";
+import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import { MotionProvider } from "./motion";
 import "./globals.css";
 
-/* Three roles, each earning its place.
-   Fraunces carries the marketing voice. It is a variable serif with warmth and a
-   slight vintage-signage wonk. Every competitor in this category is all-sans,
-   so a serif display is differentiation that costs no color.
-   Archivo runs the product UI. Plex Mono carries every figure, because in
-   this product the numbers are the content. */
-const fraunces = Fraunces({
-  variable: "--font-display",
-  subsets: ["latin", "latin-ext"],
-  axes: ["SOFT", "WONK", "opsz"],
-});
-
+/* Three fonts, one job each.
+   Bricolage Grotesque carries the headlines: punchy, a little hand-cut, like
+   a painted shop sign. It is bundled in app/fonts and declared in
+   globals.css as --font-display.
+   Archivo runs everything else, prices included, with tabular figures.
+   Plex Mono is only for blockchain data: wallet addresses, transaction
+   links and deal IDs in the demo. */
 const archivo = Archivo({
   variable: "--font-sans",
   subsets: ["latin", "latin-ext"],
@@ -36,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${archivo.variable} ${plexMono.variable}`}
+      className={`${archivo.variable} ${plexMono.variable}`}
     >
       <body>
         <MotionProvider>{children}</MotionProvider>

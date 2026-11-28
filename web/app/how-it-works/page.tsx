@@ -86,7 +86,7 @@ const guarantees = [
 export default function HowItWorksPage() {
   return (
     <>
-      <SiteHeader current="how" />
+      <SiteHeader current="buyers" />
       <main>
         <section className={`${styles.inner} ${styles.hero}`}>
           <SectionLabel icon="route" block>How Bidazk works</SectionLabel>

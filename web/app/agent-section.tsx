@@ -84,7 +84,8 @@ function AgentMark() {
   );
 }
 
-function AgentPhone() {
+/* Also used on /shops, so both pages show the same overnight log. */
+export function AgentPhone() {
   const { ref, t } = useLoopClock(LOOP, STILL);
   const shown = LOG.filter((i) => t >= i.at);
 

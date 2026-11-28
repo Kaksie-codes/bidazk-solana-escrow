@@ -42,7 +42,7 @@ const TABS = [
     id: "brands",
     label: "For brands",
     line: "See what buyers in every market ask for and cannot find, by area and by price. Real demand from real requests, not surveys.",
-    primary: { label: "See the demand data", href: "#brands" },
+    primary: { label: "See the demand data", href: "/brands" },
     secondary: { label: "Read the pitch", href: "/pitch" },
     note: "Only ever aggregated and anonymised.",
   },

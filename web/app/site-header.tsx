@@ -6,14 +6,15 @@ import styles from "./site.module.css";
    page's nav, so moving between pages never changes the chrome. The
    landing page's own header is fixed over its hero; this one is sticky. */
 
-type Page = "buyers" | "shops" | "brands" | "pitch" | "how" | "demo" | "faq";
+type Page = "buyers" | "shops" | "brands" | "pitch" | "demo" | "faq";
 
 const LINKS: { key: Page; href: string; label: string }[] = [
-  { key: "buyers", href: "/#buyers", label: "For buyers" },
+  /* Buyers' page is how-it-works: asking, bids and escrow are their journey. */
+  { key: "buyers", href: "/how-it-works", label: "For buyers" },
   { key: "shops", href: "/shops", label: "For shops" },
-  { key: "brands", href: "/#brands", label: "For brands" },
+  { key: "brands", href: "/brands", label: "For brands" },
   { key: "pitch", href: "/pitch", label: "Pitch" },
-  { key: "how", href: "/how-it-works", label: "How escrow works" },
+  { key: "faq", href: "/faq", label: "FAQ" },
 ];
 
 export default function SiteHeader({ current }: { current?: Page }) {

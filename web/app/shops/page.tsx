@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
 import SiteHeader from "../site-header";
 import SiteFooter from "../site-footer";
 import AppCard from "../app-card";
 import PosScene from "../pos-scene";
 import StoreLinkScene from "../store-link-scene";
 import RestockScene from "../restock-scene";
+import { AgentPhone } from "../agent-section";
 import how from "../how-it-works/how.module.css";
 import s from "./shops.module.css";
 import SectionLabel from "../section-label";
@@ -15,7 +14,7 @@ import SectionLabel from "../section-label";
 export const metadata: Metadata = {
   title: "For shops | Bidazk",
   description:
-    "Free tools that run your shop and bring buyers to you: an offline POS, your own store link, restock alerts and a Sales Agent that bids while you are closed.",
+    "Free tools that run your shop and bring buyers to you: an offline POS, your own store link and restock alerts, plus a paid Sales Agent that bids while you are closed.",
 };
 
 /* The detail behind the landing page's shop cards. Each "Learn more" link
@@ -93,29 +92,6 @@ function Steps({ items }: { items: { title: string; body: string }[] }) {
    fit: "wide" for the tablet, "full" for a complete phone (kept off the
    bottom edge), "crop" for a phone cut off by the bottom edge, "none" when
    the child is an overlay card. */
-function PhotoVisual({
-  src,
-  alt,
-  chip,
-  fit,
-  children,
-}: {
-  src: string;
-  alt: string;
-  chip?: string;
-  fit: "wide" | "full" | "crop" | "none";
-  children: ReactNode;
-}) {
-  return (
-    <div className={`${s.visual} ${s.photoVisual}`}>
-      <Image className={s.photo} src={src} alt={alt} fill sizes="(max-width: 900px) 100vw, 600px" />
-      <span className={s.photoShade} aria-hidden="true" />
-      {chip && <span className={s.photoChip}>{chip}</span>}
-      <div className={`${s.overlay} ${s[`fit_${fit}`]}`}>{children}</div>
-    </div>
-  );
-}
-
 export default function ShopsPage() {
   return (
     <>
@@ -161,14 +137,11 @@ export default function ShopsPage() {
               ]}
             />
           </div>
-          <PhotoVisual
-            src="/shops/pos-counter.jpg"
-            alt="A customer pays by card at a shop counter, a basket of vegetables on the till"
-            chip="Cash, transfer or card"
-            fit="wide"
-          >
+          {/* The app alone, no photo: in Nigeria "POS" means the card machine,
+              and a photo of one read as "Bidazk sells POS terminals". */}
+          <div className={`${s.visual} ${s.sky}`}>
             <PosScene />
-          </PhotoVisual>
+          </div>
         </section>
 
         {/* ------------------------------------------------ Store link */}
@@ -193,14 +166,11 @@ export default function ShopsPage() {
               The escrow part already works: <Link href="/demo">try it in the live demo</Link>.
             </p>
           </div>
-          <PhotoVisual
-            src="/shops/store-photo.jpg"
-            alt="A shop owner photographs items on a table with a phone to add them to their store"
-            chip="Snap it once, it is on your page"
-            fit="full"
-          >
+          {/* The chat phone alone: a photo of someone holding their own phone
+              behind it read as two phones telling two different stories. */}
+          <div className={`${s.visual} ${s.blush}`}>
             <StoreLinkScene />
-          </PhotoVisual>
+          </div>
         </section>
 
         {/* ------------------------------------------------ Restock alerts */}
@@ -225,14 +195,10 @@ export default function ShopsPage() {
               Alerts only ever use counts for your area. No buyer is ever named.
             </p>
           </div>
-          <PhotoVisual
-            src="/shops/restock-shop.jpg"
-            alt="A shopkeeper stands in his provisions shop, shelves and hanging sachets all around"
-            chip="Know before you buy stock"
-            fit="crop"
-          >
+          {/* The alert phone alone, like the POS and store link above. */}
+          <div className={`${s.visual} ${s.sand}`}>
             <RestockScene />
-          </PhotoVisual>
+          </div>
         </section>
 
         {/* ------------------------------------------------ Sales Agent */}
@@ -248,22 +214,10 @@ export default function ShopsPage() {
                 number.
               </p>
             </div>
-            <PhotoVisual
-              src="/shops/agent-phone.jpg"
-              alt="A woman checks her phone at a table, a notebook and coffee beside her"
-              fit="none"
-            >
-              <div className={s.agentNote}>
-                <span className={s.agentNoteHead}>
-                  <b>Sales Agent</b>
-                  <small>2:04 am</small>
-                </span>
-                <span>
-                  Bid <b>$53</b> on Air Force 1, size 43, while you were closed.
-                  Two shops were at $54 and $56; your floor is $50.
-                </span>
-              </div>
-            </PhotoVisual>
+            {/* The agent's overnight log, the same one the home page shows. */}
+            <div className={`${s.visual} ${s.mint}`}>
+              <AgentPhone />
+            </div>
           </div>
           <div className={s.rules}>
             <div>
@@ -313,30 +267,54 @@ export default function ShopsPage() {
         {/* ------------------------------------------------ Pricing */}
         <section id="pricing" className={`${how.inner} ${s.block}`}>
           <h2 className={how.h2}>What it costs a shop</h2>
+          {/* The price as the thing a shop knows best: a receipt, each tool a
+              line at $0. The one bold element of the section. */}
           <div className={s.pricing}>
-            <div className={s.priceCard}>
-              <span className={s.priceTag}>Free for good</span>
-              <b className={s.priceBig}>$0</b>
-              <span className={s.priceSub}>No monthly fee, no card</span>
-              <ul>
-                <li>Offline POS and receipts</li>
-                <li>Stock list that counts itself</li>
-                <li>Your own store link</li>
-                <li>Restock alerts</li>
-                <li>Sales Agent</li>
+            <div>
+            <figure className={s.receipt} aria-label="Monthly cost of the free Bidazk tools for a shop: total $0. The Sales Agent is a paid add-on.">
+              <div className={s.receiptHead}>
+                <b>Bidazk tools</b>
+                <span>Your shop, every month</span>
+              </div>
+              <ul className={s.receiptLines}>
+                {[
+                  "Offline POS and SMS receipts",
+                  "Stock list that counts itself",
+                  "Your own store link",
+                  "Restock alerts",
+                ].map((tool) => (
+                  <li key={tool}>
+                    <span>{tool}</span>
+                    <span className={s.receiptAmount}>$0.00</span>
+                  </li>
+                ))}
               </ul>
+              <div className={s.receiptTotal}>
+                <span>Total this month</span>
+                <b>$0.00</b>
+              </div>
+              <p className={s.receiptFoot}>No card on file. Nothing to cancel.</p>
+            </figure>
+            {/* Below the torn edge, off the receipt: the one tool that is not free. */}
+            <p className={s.receiptAddOn}>
+              <b>Sales Agent</b> is a paid add-on. Pricing comes with launch.
+            </p>
             </div>
+
             <div className={s.priceText}>
               <h3 className={how.h3}>So how does Bidazk make money?</h3>
               <p className={how.body}>
-                From completed marketplace sales, and from anonymised, aggregated
-                demand reports for brands and importers. The tools stay free
-                because the more shops use them, the better the matching gets for
-                everyone.
+                From marketplace sales that complete through escrow, and from
+                demand reports for brands and importers. Those reports only ever
+                use counts for an area, never a buyer&apos;s name.
               </p>
-              <h3 className={how.h3}>And the escrow?</h3>
               <p className={how.body}>
-                That part is live today on Solana devnet. Payments wait in a
+                The tools stay free because every shop that uses them makes the
+                matching better for everyone.
+              </p>
+              <h3 className={`${how.h3} ${s.priceSecond}`}>And the escrow?</h3>
+              <p className={how.body}>
+                That part works today on Solana devnet. Payments wait in a
                 program-owned vault until the buyer confirms delivery, and a
                 missed deadline refunds the buyer automatically.
               </p>

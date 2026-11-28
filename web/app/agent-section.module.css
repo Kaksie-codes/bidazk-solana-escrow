@@ -3,7 +3,8 @@
    agent, sage neutrals for the chat. */
 
 .section {
-  padding-block: clamp(1rem, 3vw, 2rem) clamp(3.5rem, 7vw, 5.5rem);
+  /* Sits straight under the shop cards (page.tsx joins the two). */
+  padding-block: 0 clamp(3.5rem, 7vw, 5.5rem);
 }
 
 .inner {

@@ -19,7 +19,6 @@ export default function SiteFooter() {
           <div className={s.col}>
             <h4>Buy</h4>
             <ul>
-              <li><Link href="/#board">Example requests</Link></li>
               <li><Link href="/#agent">How bidding works</Link></li>
               <li><Link href="/how-it-works">Escrow and disputes</Link></li>
               <li><Link href="/demo">Live escrow demo</Link></li>
@@ -36,7 +35,7 @@ export default function SiteFooter() {
           <div className={s.col}>
             <h4>Brands</h4>
             <ul>
-              <li><Link href="/#brands">Demand data</Link></li>
+              <li><Link href="/brands">Demand data</Link></li>
               <li><Link href="/pitch">Read the pitch</Link></li>
             </ul>
           </div>

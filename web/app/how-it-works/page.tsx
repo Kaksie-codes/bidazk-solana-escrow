@@ -95,8 +95,9 @@ export default function HowItWorksPage() {
             <em>Escrow ends the standoff.</em>
           </h1>
           <p className={styles.lede}>
-            Bidazk is a reverse marketplace: buyers say what they want and shops
-            bid to supply it. When a bid is accepted, the payment goes into an
+            Bidazk is a reverse marketplace: instead of scrolling endlessly
+            through shopping sites for the right product, buyers say what they
+            want and shops bid to supply it. When a bid is accepted, the payment goes into an
             escrow program on Solana. The seller knows the money is real. The
             buyer knows it only moves when the item arrives.
           </p>
@@ -246,7 +247,7 @@ export default function HowItWorksPage() {
                 <li>Escrow payment links, so a sale agreed in a WhatsApp or Instagram chat is paid into escrow too</li>
                 <li>A “Pay with Bidazk escrow” button any online shop can add to its own website</li>
                 <li>Verified shops, and reviews only buyers with a completed escrow deal can leave</li>
-                <li>Requests posted by AI shopping assistants on a person's behalf, with shops bidding as usual</li>
+                <li>Requests posted by AI shopping assistants on a person&apos;s behalf, with shops bidding as usual</li>
               </ul>
             </div>
           </div>

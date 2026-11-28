@@ -19,7 +19,8 @@ Submission for the **Dev3Pack Global Hackathon**, 27 – 29 November 2026.
 
 ## The problem
 
-Online trade in Nigeria runs on trust nobody has. Buyers fear paying first and
+Online trade in Nigeria runs on trust nobody has. Buyers scroll endlessly
+through shopping sites to find the right product, then fear paying first and
 getting the wrong item or nothing. Shops fear delivering first and never being
 paid: fake transfer alerts are a known scam. An escrow fixes that only if the
 escrow itself cannot be bent, by the buyer, the shop, or the platform running

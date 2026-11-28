@@ -23,7 +23,7 @@ const FAQS: { topic: Topic; q: string; a: string }[] = [
   {
     topic: "buyers",
     q: "Is Bidazk a marketplace like Jumia or Jiji?",
-    a: "The other way round. There, shops list what they have and you go searching. On Bidazk you post what you want, and shops come to you with prices. You never scroll through things you did not ask for.",
+    a: "The other way round. There, shops list what they have and you scroll endlessly to find the right product. On Bidazk you post what you want once, and shops that have it come to you with prices.",
   },
   {
     topic: "buyers",

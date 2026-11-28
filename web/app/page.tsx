@@ -212,8 +212,9 @@ export default function Home() {
               Ask once. <em>Pay safely.</em>
             </h2>
             <p className={`${styles.lede} ${styles.headSub}`}>
-              Tell shops what you want and let them compete on price. Your money
-              waits in escrow until the item is in your hands.
+              No more scrolling endlessly through shopping sites for the right
+              product. Tell shops what you want and let them compete on price.
+              Your money waits in escrow until the item is in your hands.
             </p>
           </Reveal>
 

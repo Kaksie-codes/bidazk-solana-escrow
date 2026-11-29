@@ -21,9 +21,16 @@ import {
   createMintToInstruction,
   getAssociatedTokenAddressSync,
 } from "@solana/spl-token";
-import { MINT_ADDRESS, RPC_URL } from "@/lib/escrow/config";
+import { MINT_ADDRESS } from "@/lib/escrow/config";
 
 export const runtime = "nodejs";
+
+/* The bank runs on the server, so it cannot use NEXT_PUBLIC_RPC_URL: that
+   key is locked to the site's domain, and a server request carries no
+   browser origin, so the RPC refuses it. BANK_RPC_URL can point at an
+   unrestricted, server-only endpoint; without it the bank uses the public
+   devnet RPC, which is plenty for one or two calls per new visitor. */
+const BANK_RPC_URL = process.env.BANK_RPC_URL ?? "https://api.devnet.solana.com";
 
 /* The demo token has 0 decimals and 1 token = $1, so these are dollars. */
 const DEMO_USD_GRANT = BigInt(10_000); // $10,000 of Demo Dollars
@@ -106,7 +113,7 @@ export async function POST(req: Request) {
     return fail(500, "The demo bank is not configured.");
   }
 
-  const connection = new Connection(RPC_URL, "confirmed");
+  const connection = new Connection(BANK_RPC_URL, "confirmed");
   const mint = new PublicKey(MINT_ADDRESS);
   const ata = getAssociatedTokenAddressSync(mint, owner);
 

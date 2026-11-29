@@ -4,12 +4,13 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import Image from "next/image";
 import QRCode from "qrcode";
 import {
+  arrivedWithShopLink,
   fundFromBank,
   importShopKeyFromUrl,
   loadDemoWallets,
   type DemoWallets,
 } from "@/lib/escrow/demo-wallets";
-import { TOKEN_DECIMALS, TOKEN_SYMBOL, explorerUrl } from "@/lib/escrow/config";
+import { SHOP_ADDRESS, TOKEN_DECIMALS, TOKEN_SYMBOL, explorerUrl } from "@/lib/escrow/config";
 import {
   EscrowRuleError,
   TERMINAL_STATUSES,
@@ -35,6 +36,8 @@ const POLL_MAX_MS = 60000;
 const ROLE_KEY = "bidazk-demo-role-v1";
 /* Same key demo-wallets.ts stores the buyer's wallet under. */
 const BUYER_WALLET_KEY = "bidazk-sol-demo-buyer-v1";
+/* The own-shop address the bank has already sent fee SOL to. */
+const SHOP_FUNDED_KEY = "bidazk-sol-demo-shop-funded-v1";
 
 const TIMERS = {
   fast: { label: "Fast demo: deliver in 3 min, inspect for 2", delivery: 180, inspection: 120 },
@@ -177,18 +180,30 @@ function urlFor(view: View, shop?: string | null, search?: SearchRequest | null)
   return `${window.location.pathname}${s ? `?${s}` : ""}`;
 }
 
+/* Every browser runs a shop of its own; it needs a little SOL to sign.
+   Asked for once per shop, quietly: a failure only matters when the shop
+   acts, and then the action itself says so. */
+async function ensureShopFunded(w: DemoWallets) {
+  if (w.isDemoShop || readLocal(SHOP_FUNDED_KEY) === w.shop) return;
+  try {
+    await fundFromBank(w.shop, "shop");
+    writeLocal(SHOP_FUNDED_KEY, w.shop);
+  } catch {
+    /* Tried again on the next visit. */
+  }
+}
+
 /* Reads only. Kept outside the component so effects can call it without
    setting state synchronously. */
 async function fetchSnapshot(w: DemoWallets): Promise<Snapshot> {
   const [[buyer, seller, escrow], all] = await Promise.all([
-    w.escrow.balancesOf([w.buyer, w.seller, w.escrow.escrowAddress()]),
+    w.escrow.balancesOf([w.buyer, w.shop, w.escrow.escrowAddress()]),
     w.escrow.listDeals(),
   ]);
   return {
     balances: { buyer, seller, escrow },
-    /* Everyone sees their own purchases; only the presenter's browser, which
-       holds the demo shop's key, sees every order in the room. */
-    deals: all.filter((d) => d.buyer === w.buyer || (w.isShop && d.seller === w.seller)).reverse(),
+    /* Everyone sees their own purchases and the orders to their own shop. */
+    deals: all.filter((d) => d.buyer === w.buyer || d.seller === w.shop).reverse(),
   };
 }
 
@@ -219,7 +234,7 @@ export default function EscrowDemo() {
 
   const apply = useCallback(
     (s: Snapshot, w: DemoWallets) => {
-      const incoming = w.isShop ? s.deals.filter((d) => d.seller === w.seller && d.buyer !== w.buyer) : [];
+      const incoming = s.deals.filter((d) => d.seller === w.shop && d.buyer !== w.buyer);
       if (seenOrders.current) {
         for (const d of incoming) {
           if (!seenOrders.current.has(d.id.toString())) {
@@ -283,20 +298,23 @@ export default function EscrowDemo() {
       .then((s) => {
         if (!alive) return;
         apply(s, w);
-        /* The presenter's browser runs the shop; it needs no buyer money. */
-        setPhase(s.balances.buyer > BigInt(0) || w.isShop ? "ready" : "unfunded");
+        /* The presenter's browser runs the demo shop; it needs no buyer money. */
+        const ready = s.balances.buyer > BigInt(0) || w.isDemoShop;
+        setPhase(ready ? "ready" : "unfunded");
+        if (ready) ensureShopFunded(w);
       })
       .catch(() => {
         if (!alive) return;
         setProblem("Solana devnet is busy right now. This page keeps retrying.");
-        setPhase(returning || w.isShop ? "ready" : "unfunded");
+        setPhase(returning || w.isDemoShop ? "ready" : "unfunded");
       })
       .finally(() => {
         if (!alive) return;
         setWallets(w);
         setView(readView());
         setSearch(readSearch());
-        setRole(w.isShop ? (imported === "imported" ? "selling" : storedRole) : "buying");
+        /* Arriving on a shop link means you came to buy from it. */
+        setRole(arrivedWithShopLink() ? "buying" : imported === "imported" ? "selling" : storedRole);
         if (imported === "imported") {
           addLog({ text: `This browser is now ${LIVE_SHOP_NAME}. Every order in the room will arrive under "I'm selling".`, tone: "news" });
         } else if (imported === "rejected") {
@@ -371,9 +389,9 @@ export default function EscrowDemo() {
     if (!wallets) return;
     setPhase("funding");
     try {
-      await fundFromBank(wallets.buyer);
+      await Promise.all([fundFromBank(wallets.buyer), ensureShopFunded(wallets)]);
       await refresh(wallets);
-      addLog({ text: "Created your buyer wallet. The demo bank sent it $10,000 in Demo Dollars (dUSD) and a little devnet SOL for fees.", tone: "ok" });
+      addLog({ text: "Created your wallets. Your buyer wallet got $10,000 in Demo Dollars (dUSD), and your shop got a little devnet SOL for fees.", tone: "ok" });
       setPhase("ready");
     } catch (err) {
       setProblem(err instanceof Error ? err.message : String(err));
@@ -471,8 +489,8 @@ export default function EscrowDemo() {
           <h2 className={styles.h2}>Get your test wallets</h2>
           <p className={styles.body}>
             One tap gives this phone a Solana buyer wallet holding
-            $10,000 in Demo Dollars, a devnet stablecoin. No app, no
-            sign-up, no real money.
+            $10,000 in Demo Dollars, a devnet stablecoin, and a shop of its
+            own to sell from. No app, no sign-up, no real money.
           </p>
           <button className={styles.btnPrimary} onClick={fund} disabled={phase === "funding"}>
             {phase === "funding" ? "Funding wallets…" : "Create test wallets"}
@@ -484,11 +502,14 @@ export default function EscrowDemo() {
 
   const { escrow } = wallets;
   const myOrders = deals.filter((d) => d.buyer === wallets.buyer);
-  const myShopOrders = deals.filter((d) => d.seller === wallets.seller);
+  const myShopOrders = deals.filter((d) => d.seller === wallets.shop);
   const activeShop = wallets.seller;
-  /* The QR code only needs to bring people to the demo: every purchase
-     already goes to the demo shop. */
-  const shopLink = `${window.location.origin}/demo`;
+  /* Your shop's link: whoever opens it buys from your shop. The demo shop
+     is everyone's default, so its link needs no address. */
+  const shopLink = wallets.isDemoShop
+    ? `${window.location.origin}/demo`
+    : `${window.location.origin}/demo?shop=${wallets.shop}`;
+  const buyingFromOwnShop = activeShop === wallets.shop;
   /* An item with an open or completed order is already bought; search
      results link to that order instead of offering to pay again. */
   const orderForItem = (itemId: number): string | null => {
@@ -501,8 +522,8 @@ export default function EscrowDemo() {
   const item = view.kind === "item" ? catalogItem(view.id) : undefined;
   const itemOrder = item ? myOrders.find((d) => d.itemId === item.id && FILLED.includes(d.status)) : undefined;
   const itemFilled = !!itemOrder;
-  /* The shop side of an order exists only in the presenter's browser. */
-  const shopCanAct = (d: Deal) => wallets.isShop && d.seller === wallets.seller;
+  /* The shop side of an order exists only in the browser that owns the shop. */
+  const shopCanAct = (d: Deal) => d.seller === wallets.shop;
   const orderSide: Side | undefined = order
     ? role === "selling" && shopCanAct(order)
       ? "seller"
@@ -518,7 +539,7 @@ export default function EscrowDemo() {
       {role === "buying" ? (
         <WalletCard role="Your buyer wallet" note="Pays into escrow" address={wallets.buyer} balance={balances?.buyer} />
       ) : (
-        <WalletCard role="Your shop wallet" note="Paid when escrow releases" address={wallets.seller} balance={balances?.seller} />
+        <WalletCard role="Your shop wallet" note="Paid when escrow releases" address={wallets.shop} balance={balances?.seller} />
       )}
       <WalletCard
         role="Escrow vault"
@@ -551,7 +572,7 @@ export default function EscrowDemo() {
           onClick={() => chooseRole("selling")}
         >
           I&apos;m selling
-          {wallets.isShop && myShopOrders.some(isOpen) && <span className={styles.tabDot} />}
+          {myShopOrders.some(isOpen) && <span className={styles.tabDot} />}
         </button>
       </div>
 
@@ -565,7 +586,7 @@ export default function EscrowDemo() {
             <OrderPage
               deal={order}
               side={orderSide}
-              signer={orderSide === "buyer" ? wallets.buyer : wallets.seller}
+              signer={orderSide === "buyer" ? wallets.buyer : wallets.shop}
               arbiter={wallets.arbiter}
               now={now}
               busy={busy}
@@ -676,8 +697,11 @@ export default function EscrowDemo() {
                 {LIVE_SHOP_NAME} <span className={styles.mono}>· {short(activeShop)}</span>
               </span>
               <span className={styles.shopHint}>
-                The presenter&apos;s shop. Every order lands on their screen, and your
-                money waits in escrow until they deliver.
+                {buyingFromOwnShop
+                  ? "Your own shop, in this browser. Open I'm selling to deliver what you buy here."
+                  : activeShop === SHOP_ADDRESS
+                    ? "The demo shop. To buy from a friend instead, open the shop link they share from I'm selling."
+                    : "The shop whose link you opened. Your order lands on their screen, and your money waits in escrow until they deliver."}
               </span>
             </div>
           </section>
@@ -706,32 +730,18 @@ export default function EscrowDemo() {
       )}
 
       {/* ---------------------------------------------------- seller home */}
-      {(view.kind === "list" || (view.kind === "item" && !item)) && role === "selling" && !wallets.isShop && (
-        <section className={styles.onboard} aria-label={LIVE_SHOP_NAME}>
-          <h2 className={styles.h2}>{LIVE_SHOP_NAME} is run by the presenter</h2>
-          <p className={styles.body}>
-            Every purchase in this demo goes to one shop, so the whole room can
-            watch orders arrive and get delivered on the big screen. Switch to
-            &ldquo;I&apos;m buying&rdquo; to place an order.
-          </p>
-          <button className={styles.btnPrimary} onClick={() => chooseRole("buying")}>
-            Go to I&apos;m buying
-          </button>
-        </section>
-      )}
-
-      {(view.kind === "list" || (view.kind === "item" && !item)) && role === "selling" && wallets.isShop && (
+      {(view.kind === "list" || (view.kind === "item" && !item)) && role === "selling" && (
         <>
           {walletStrip}
           <section className={styles.shopCard} aria-label="Your shop">
             <ShopQr link={shopLink} />
             <div className={styles.shopCopy}>
-              <span className={styles.tag}>Your shop · {LIVE_SHOP_NAME} · {short(wallets.seller)}</span>
-              <h2 className={styles.h3}>Let the room scan this</h2>
+              <span className={styles.tag}>Your shop · {short(wallets.shop)}</span>
+              <h2 className={styles.h3}>Share this with your buyer</h2>
               <p className={styles.small}>
-                It opens the demo on their phone. Everything they buy comes to
-                this shop: the order lands below and the money waits in escrow
-                until you deliver.
+                They scan the code or open the link, and everything they buy
+                comes to your shop: the order lands below and the money waits
+                in escrow until you deliver.
               </p>
               <CopyLink link={shopLink} />
             </div>

@@ -1,36 +1,44 @@
 /* Wallets for the public demo.
 
-   Buyers: visitors should not need a wallet extension, so each browser gets
-   its own throwaway buyer keypair, funded by our demo bank (/api/fund) and
-   kept in localStorage. The public devnet faucet rate-limits by IP, so a room
-   of people on one Wi-Fi would hit errors; the bank does not.
+   Every browser gets two throwaway keypairs, kept in localStorage and funded
+   by our demo bank (/api/fund), so nobody needs a wallet extension:
+   - a buyer wallet, holding Demo Dollars to spend;
+   - a shop wallet of its own, so anyone can open "I'm selling", share their
+     shop link (/demo?shop=<address>) and receive orders.
 
-   The shop: every purchase goes to one fixed shop, so the presenter's screen
-   sees every order in the room. Only its public address ships in the bundle.
-   The presenter imports the secret once by opening a private link
-   (#shopkey=…); the fragment never reaches the server, and the page removes
-   it from the address bar straight away.
+   A buyer pays the shop whose link they opened. With no link, they pay the
+   demo shop (SHOP_ADDRESS), which a presenter runs by importing its key once
+   through a private link (#shopkey=…); the fragment never reaches the
+   server, and the page removes it from the address bar straight away.
 
-   In production people sign with their own wallet and no secret key ever
-   touches page storage. */
+   Each shop key stays in the browser that made it, so nobody can act for
+   someone else's shop. In production people sign with their own wallet and
+   no secret key ever touches page storage. */
 
-import { Keypair } from "@solana/web3.js";
+import { Keypair, PublicKey } from "@solana/web3.js";
 import { DEMO_ARBITER_SECRET, SHOP_ADDRESS } from "./config";
 import { createSolanaEscrow } from "./solana";
 import type { EscrowService } from "./types";
 
 export type DemoWallets = {
   buyer: string;
-  /* Always the demo shop's address. */
+  /* The shop this browser buys from: the one in the link, or the demo shop. */
   seller: string;
-  /* True only in the presenter's browser, which holds the shop's key. */
-  isShop: boolean;
+  /* This browser's own shop, which it can act for under "I'm selling". */
+  shop: string;
+  /* True when this browser runs the demo shop (the presenter). */
+  isDemoShop: boolean;
   arbiter: string;
   escrow: EscrowService;
 };
 
 const BUYER_KEY = "bidazk-sol-demo-buyer-v1";
+/* The demo shop's key, only in the presenter's browser. */
 const SHOP_KEY = "bidazk-sol-shop-key-v1";
+/* This browser's own shop. */
+const OWN_SHOP_KEY = "bidazk-sol-demo-own-shop-v1";
+/* The shop this browser last opened a link for. */
+const TARGET_KEY = "bidazk-sol-demo-target-v1";
 
 function read(key: string): string | null {
   try {
@@ -82,31 +90,72 @@ export function importShopKeyFromUrl(): "imported" | "rejected" | "none" {
   return "imported";
 }
 
-/* Browser only: call from an effect, never during render. */
-export function loadDemoWallets(freshBuyer = false): DemoWallets {
-  let buyer = freshBuyer ? null : fromSecret(read(BUYER_KEY));
-  if (!buyer) {
-    buyer = Keypair.generate();
-    write(BUYER_KEY, toSecret(buyer));
+function validAddress(a: string | null): string | null {
+  if (!a) return null;
+  try {
+    return new PublicKey(a).toBase58();
+  } catch {
+    return null;
   }
-  const shop = shopKeypair(read(SHOP_KEY));
+}
+
+/* The shop to buy from: a ?shop= link wins and is remembered, so moving
+   around the demo keeps buying from the same shop. */
+function targetShop(fresh: boolean): string {
+  const fromLink = validAddress(new URLSearchParams(window.location.search).get("shop"));
+  if (fromLink) {
+    write(TARGET_KEY, fromLink);
+    return fromLink;
+  }
+  return (!fresh && validAddress(read(TARGET_KEY))) || SHOP_ADDRESS;
+}
+
+/* True when the address bar carries a shop link: the visitor came to buy. */
+export function arrivedWithShopLink(): boolean {
+  return validAddress(new URLSearchParams(window.location.search).get("shop")) !== null;
+}
+
+function loadKey(key: string, fresh: boolean): Keypair {
+  let kp = fresh ? null : fromSecret(read(key));
+  if (!kp) {
+    kp = Keypair.generate();
+    write(key, toSecret(kp));
+  }
+  return kp;
+}
+
+/* Browser only: call from an effect, never during render. fresh replaces
+   the buyer and the browser's own shop with new ones. */
+export function loadDemoWallets(fresh = false): DemoWallets {
+  const buyer = loadKey(BUYER_KEY, fresh);
+  const demoShop = shopKeypair(read(SHOP_KEY));
+  const shop = demoShop ?? loadKey(OWN_SHOP_KEY, fresh);
   const arbiter = fromSecret(DEMO_ARBITER_SECRET)!;
   return {
     buyer: buyer.publicKey.toBase58(),
-    seller: SHOP_ADDRESS,
-    isShop: shop !== null,
+    seller: targetShop(fresh),
+    shop: shop.publicKey.toBase58(),
+    isDemoShop: demoShop !== null,
     arbiter: arbiter.publicKey.toBase58(),
-    escrow: createSolanaEscrow(shop ? [buyer, shop, arbiter] : [buyer, arbiter]),
+    escrow: createSolanaEscrow([buyer, shop, arbiter]),
   };
 }
 
-/* Asks the demo bank for Demo Dollars (dUSD) plus a little SOL for fees. */
-export async function fundFromBank(address: string): Promise<void> {
-  const res = await fetch("/api/fund", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ address }),
-  });
+/* Asks the demo bank for a little SOL for fees and, for a buyer, Demo
+   Dollars (dUSD) to spend. A shop only needs the SOL. */
+export async function fundFromBank(address: string, purpose: "buyer" | "shop" = "buyer"): Promise<void> {
+  const ask = () =>
+    fetch("/api/fund", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ address, purpose }),
+    });
+  let res = await ask();
+  /* The network hiccuped (not a limit or a bad address): one quiet retry. */
+  if (res.status >= 500) {
+    await new Promise((r) => setTimeout(r, 2500));
+    res = await ask();
+  }
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as { error?: string } | null;
     throw new Error(body?.error ?? `The demo bank failed (${res.status}). Try again in a moment.`);

@@ -41,9 +41,10 @@ const SOL_TOP_UP_BELOW = 0.01 * LAMPORTS_PER_SOL;
    its own (one press is enough; already-funded wallets cost nothing), and a
    global cap protects the bank's SOL float from a script. */
 const WINDOW_MS = 10 * 60 * 1000;
-const MAX_PER_IP = 60;
+/* Each visitor funds two wallets: a buyer and their own shop. */
+const MAX_PER_IP = 120;
 const MAX_PER_WALLET = 3;
-const MAX_TOTAL = 400;
+const MAX_TOTAL = 800;
 const recent = new Map<string, number[]>();
 
 function overLimit(key: string, max: number): boolean {
@@ -84,9 +85,12 @@ export async function POST(req: Request) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
 
   let owner: PublicKey;
+  /* A shop wallet only needs SOL for fees; it earns its Demo Dollars. */
+  let shopOnly = false;
   try {
-    const { address } = (await req.json()) as { address?: string };
+    const { address, purpose } = (await req.json()) as { address?: string; purpose?: string };
     owner = new PublicKey(String(address));
+    shopOnly = purpose === "shop";
   } catch {
     return fail(400, "That is not a valid Solana address.");
   }
@@ -106,19 +110,28 @@ export async function POST(req: Request) {
   const mint = new PublicKey(MINT_ADDRESS);
   const ata = getAssociatedTokenAddressSync(mint, owner);
 
-  const [lamports, tokenBalance] = await Promise.all([
-    connection.getBalance(owner),
-    connection
-      .getTokenAccountBalance(ata)
-      .then((r) => BigInt(r.value.amount))
-      .catch(() => BigInt(0)),
-  ]);
+  /* A busy RPC can refuse this read. Say so plainly instead of crashing
+     with a bare 500. */
+  let lamports: number;
+  let tokenBalance: bigint;
+  try {
+    [lamports, tokenBalance] = await Promise.all([
+      connection.getBalance(owner),
+      connection
+        .getTokenAccountBalance(ata)
+        .then((r) => BigInt(r.value.amount))
+        .catch(() => BigInt(0)),
+    ]);
+  } catch (err) {
+    console.error("demo bank could not read balances", err);
+    return fail(503, "Solana devnet is busy right now. Try again in a few seconds.");
+  }
 
   const tx = new Transaction();
   if (lamports < SOL_TOP_UP_BELOW) {
     tx.add(SystemProgram.transfer({ fromPubkey: bank.publicKey, toPubkey: owner, lamports: SOL_GRANT }));
   }
-  if (tokenBalance < DEMO_USD_TOP_UP_BELOW) {
+  if (!shopOnly && tokenBalance < DEMO_USD_TOP_UP_BELOW) {
     tx.add(
       createAssociatedTokenAccountIdempotentInstruction(bank.publicKey, ata, owner, mint),
       createMintToInstruction(mint, ata, bank.publicKey, DEMO_USD_GRANT),

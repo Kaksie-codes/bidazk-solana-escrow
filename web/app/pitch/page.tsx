@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import SiteHeader from "../site-header";
 import SiteFooter from "../site-footer";
-import { MINT_ADDRESS, PROGRAM_ID, explorerUrl } from "@/lib/escrow/config";
+import { DEMO_VIDEO_URL, MINT_ADDRESS, PROGRAM_ID, explorerUrl } from "@/lib/escrow/config";
 import Chapters, { type Chapter } from "./chapters";
 import styles from "./pitch.module.css";
 
@@ -132,6 +132,11 @@ export default function PitchPage() {
             <Link className={styles.btnPrimary} href="/demo">
               Open the live demo
             </Link>
+            {DEMO_VIDEO_URL && (
+              <a className={styles.btnGhost} href={DEMO_VIDEO_URL} target="_blank" rel="noreferrer">
+                Watch the demo video
+              </a>
+            )}
             <a className={styles.btnGhost} href={explorerUrl("address", VAULT_ADDRESS)} target="_blank" rel="noreferrer">
               See the escrow vault on Solana
             </a>

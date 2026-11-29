@@ -12,7 +12,7 @@ Submission for the **Dev3Pack Global Hackathon**, 27 – 29 November 2026.
 | | |
 |---|---|
 | Live demo (two phones, real devnet transactions) | **[bidazk-solana.vercel.app/demo](https://bidazk-solana.vercel.app/demo)** · site: [bidazk-solana.vercel.app](https://bidazk-solana.vercel.app) |
-| Demo video (under 3 minutes) | _added at submission_ |
+| Demo video (2:56) | **[youtu.be/6t72hoO9fB8](https://youtu.be/6t72hoO9fB8)** |
 | Escrow program on devnet | [`BjJzLDgxscRjh77V11NXFHspBt1HDgRY9nygrCoXqmsJ`](https://explorer.solana.com/address/BjJzLDgxscRjh77V11NXFHspBt1HDgRY9nygrCoXqmsJ?cluster=devnet) |
 | Escrow vault (every open deal's money) | [`DDJNnd…kWyct`](https://explorer.solana.com/address/DDJNndkH8dUrACi5q3w7iJMpEF2GzaRe2vQrLBjkWyct?cluster=devnet) |
 | Demo Dollars (dUSD) token | [`DMk1YJ…m8UGd`](https://explorer.solana.com/address/DMk1YJzjqnJeo7Sppg3tSMqdMeWihYUGwJPVjcYm8UGd?cluster=devnet) |

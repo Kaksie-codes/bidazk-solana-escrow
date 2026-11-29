@@ -36,7 +36,7 @@ export const DEMO_ARBITER_SECRET =
 
 /* Public link to the demo video (YouTube or Loom). Null hides every
    "Watch the demo" button, so none of them is ever dead. */
-export const DEMO_VIDEO_URL: string | null = null;
+export const DEMO_VIDEO_URL: string | null = "https://youtu.be/6t72hoO9fB8";
 
 export function explorerUrl(kind: "tx" | "address", id: string): string {
   return `https://explorer.solana.com/${kind}/${id}?cluster=${CLUSTER}`;
